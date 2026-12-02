@@ -16,6 +16,30 @@ it the rest of the time.
 Modules are versioned independently. Only the ones listed here have changes
 that affect code you have already written.
 
+## Additive changes
+
+### `api` v0.18.0 — configure the HTTP bind host
+
+The app server now reads `app.host` when it builds its listen address. An empty
+host keeps the existing behavior and listens on all interfaces. Generated
+projects expose this as `APP_HOST`; set it to `127.0.0.1` to listen locally or
+`0.0.0.0` to accept connections from the network. Existing projects do not
+need to change their config.
+
+### `cli` v0.19.2 — choose the development host and port
+
+`lemmego dev` accepts `--host` and `--port` to override `APP_HOST` and
+`APP_PORT` for that run. For example:
+
+```sh
+lemmego dev --host 0.0.0.0 --port 8080
+```
+
+The Templ watcher proxy follows the selected port and uses an IPv6-safe URL
+when the host is an IPv6 address. Generated Inertia layouts also start with a
+viewport-height shell. The scaffold cache version is `2.48.7`, so existing
+projects refresh their cached templates when they use a newer CLI.
+
 ## Breaking changes
 
 ### `api` v0.17.0 — providers register through `ProviderContext`

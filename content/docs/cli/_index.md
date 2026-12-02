@@ -165,6 +165,16 @@ Runs the application via `go run ./cmd/app`.
 
 Starts the development server with hot reload. Orchestrates up to five parallel processes:
 
+```shell
+lemmego dev [--host address] [--port number]
+```
+
+`--host` and `--port` override the app server's bind address for this run.
+For example, `lemmego dev --host 0.0.0.0 --port 8080` makes the app reachable
+from other devices on the local network. If omitted, the app uses `APP_HOST`
+and `APP_PORT` from its environment; generated projects default to all
+interfaces on port `1490`.
+
 1. **the Inertia renderer** — `node bootstrap/ssr/ssr.js` on `:13714` (if that bundle exists)
 2. **vite dev** — Frontend dev server (if `package.json` exists)
 3. **sqld** — a [libSQL](/docs/database/libsql/) server, when `DB_DRIVER=libsql`, `DB_URL` points at your own machine and nothing is answering there yet

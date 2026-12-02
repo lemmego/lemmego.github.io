@@ -19,6 +19,7 @@ sidebar:
 | `APP_ENV` | `development` | Environment (`production`, `development`) |
 | `APP_DEBUG` | `false` | Enable debug mode |
 | `APP_PORT` | `1490` | HTTP server port |
+| `APP_HOST` | *(all interfaces)* | HTTP server bind host |
 | `APP_URL` | `http://localhost:1490` | Application URL |
 | `APP_KEY` | — | 32-byte base64 encryption key |
 
