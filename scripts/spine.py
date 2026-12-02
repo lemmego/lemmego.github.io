@@ -57,6 +57,7 @@ ORDER: list[tuple[str, list[str]]] = [
         "frontend/templ.md",
         "frontend/inertia.md",
         "frontend/vite.md",
+        "frontend/mobile-contributions.md",
     ]),
     ("The ORM", [
         "orm/_index.md",
