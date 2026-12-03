@@ -117,21 +117,12 @@ with `c.Param("id")`.
 ```go
 // internal/inputs/article_input.go
 type CreateArticleInput struct {
-    ctx   app.Context
     Title string `json:"title" form:"title"`
     Body  string `json:"body"  form:"body"`
 }
 
-func NewCreateArticleInput(c app.Context) (*CreateArticleInput, error) {
-    input := &CreateArticleInput{ctx: c}
-    if err := c.ParseInput(input); err != nil {
-        return nil, err
-    }
-    return input, input.Validate()
-}
-
-func (i *CreateArticleInput) Validate() error {
-    v := i.ctx.Validator()
+func (i *CreateArticleInput) Validate(c app.Context) error {
+    v := c.Validator()
     v.Field("title", i.Title).Required().Max(255)
     v.Field("body", i.Body).Required()
     return v.Validate()
@@ -141,7 +132,7 @@ func (i *CreateArticleInput) Validate() error {
 ```go
 // internal/handlers/article_handler.go
 func ArticleStore(c app.Context) error {
-    input, err := inputs.NewCreateArticleInput(c)
+    input, err := c.Inputs().Validate[inputs.CreateArticleInput]()
     if err != nil {
         return err
     }
