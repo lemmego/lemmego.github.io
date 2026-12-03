@@ -90,6 +90,16 @@ sidebar:
 | `templ` | `github.com/lemmego/templ` | Templ bridge |
 | `migration` | `github.com/lemmego/migration` | Database migrations |
 
+## Core API health
+
+The [`api` module](https://github.com/lemmego/api) is the framework's core
+runtime. Its CI runs the race-enabled Go test suite and enforces at least 80%
+statement coverage. Coverage reports are published to [Coveralls](https://coveralls.io/github/lemmego/api?branch=main)
+and [Codecov](https://codecov.io/gh/lemmego/api).
+
+[![Coverage Status](https://coveralls.io/repos/github/lemmego/api/badge.svg?branch=main)](https://coveralls.io/github/lemmego/api?branch=main)
+[![codecov](https://codecov.io/gh/lemmego/api/branch/main/graph/badge.svg)](https://codecov.io/gh/lemmego/api)
+
 ## Module Dependencies
 
 ```
