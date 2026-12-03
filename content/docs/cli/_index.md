@@ -18,8 +18,8 @@ Everything here runs from inside your project directory.
 ## Installation
 
 ```shell
-# Via installer
-curl -fsSL https://get.lemmego.org | sudo sh
+# Via installer (offers to install missing Go, Node.js and Air)
+curl -fsSL https://get.lemmego.org | sh
 
 # Via Go — installs a binary called `cmd`; rename it to `lemmego`
 go install github.com/lemmego/cli/cmd@latest

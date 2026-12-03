@@ -10,7 +10,7 @@ subtitle: >-
 install:
   - label: macOS / Linux
     prompt: "$"
-    command: curl -fsSL https://get.lemmego.org | sudo sh
+    command: curl -fsSL https://get.lemmego.org | sh
   - label: Windows
     prompt: "PS>"
     command: irm https://get.lemmego.org/ps1 | iex
