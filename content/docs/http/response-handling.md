@@ -133,7 +133,7 @@ func MyHandler(c app.Context) error {
 Render Go HTML templates using the `res` package:
 
 ```go
-import "github.com/lemmego/api/res"
+import "lemmego.org/api/res"
 
 func MyHandler(c app.Context) error {
     tmpl := res.NewTemplate(c, "index.page.gohtml")
@@ -156,7 +156,7 @@ The template engine automatically discovers layouts and partials in parent direc
 Render Templ components using the `templ` package:
 
 ```go
-import "github.com/lemmego/templ"
+import "lemmego.org/templ"
 
 func MyHandler(c app.Context) error {
     return c.Templ(components.Hello("World"))
@@ -174,7 +174,7 @@ return templ.Respond(c, components.Hello("World"))
 For Inertia.js responses:
 
 ```go
-import "github.com/lemmego/inertia"
+import "lemmego.org/inertia"
 
 func MyHandler(c app.Context) error {
     return inertia.Respond(c, "Users/Index", inertia.Props{

@@ -52,8 +52,8 @@ package jobs
 import (
     "context"
     "fmt"
-    "github.com/lemmego/queue"
-    "github.com/lemmego/tasker"
+    "lemmego.org/tasker/queue"
+    "lemmego.org/tasker"
 )
 
 type SendWelcomeEmail struct {

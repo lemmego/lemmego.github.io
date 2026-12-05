@@ -19,7 +19,7 @@ interface that channel needs.
 ## Install
 
 ```shell
-go get github.com/lemmego/notify
+go get lemmego.org/notify
 ```
 
 ## Define a notification

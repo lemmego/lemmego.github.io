@@ -11,7 +11,7 @@ sidebar:
 ## Install
 
 ```bash
-go get github.com/lemmego/oauth2
+go get lemmego.org/oauth2
 ```
 
 ## Register the provider

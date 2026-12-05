@@ -20,7 +20,7 @@ authenticated.
 ## Install
 
 ```shell
-go get github.com/lemmego/authz
+go get lemmego.org/authz
 ```
 
 ```go

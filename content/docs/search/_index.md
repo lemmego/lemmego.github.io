@@ -22,7 +22,7 @@ Meilisearch ships alongside Postgres; see [Choosing an
 engine](#choosing-an-engine) for what changes when you switch.
 
 ```go
-import "github.com/lemmego/search"
+import "lemmego.org/search"
 
 profiles := search.Table{
     Name: "profiles", Label: "People",
@@ -40,7 +40,7 @@ results, err := search.New(db).Search(ctx,
 ## Install
 
 ```shell
-go get github.com/lemmego/search
+go get lemmego.org/search
 ```
 
 There is no provider to register. `New` takes anything with `QueryContext` and
@@ -242,7 +242,7 @@ imported, the same arrangement as [a filesystem
 driver](/docs/filesystem/#a-cloud-disk-needs-one-blank-import):
 
 ```go
-import _ "github.com/lemmego/search/engines"
+import _ "lemmego.org/search/engines"
 ```
 
 Postgres is deliberately not in there — it needs nothing but `database/sql`, so
@@ -250,7 +250,7 @@ it is in the root and registers itself. Without the import, `Build` says so:
 
 ```text
 search: no engine registered for "meilisearch" (registered: [postgres]);
-import github.com/lemmego/search/engines to register the ones that are not
+import lemmego.org/search/engines to register the ones that are not
 built in
 ```
 

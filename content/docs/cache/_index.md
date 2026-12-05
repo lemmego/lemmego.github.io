@@ -34,8 +34,8 @@ API, with typed access, atomic locks, tagged invalidation and events.
 
 ```go
 import (
-    "github.com/lemmego/cache"
-    _ "github.com/lemmego/cache/drivers"
+    "lemmego.org/cache"
+    _ "lemmego.org/cache/drivers"
 )
 
 users, err := cache.Remember(c.RequestContext(), "users:active", 5*time.Minute,
@@ -49,8 +49,8 @@ provider to `bootstrap/providers.go`:
 
 ```go
 import (
-    "github.com/lemmego/cache"
-    _ "github.com/lemmego/cache/drivers"
+    "lemmego.org/cache"
+    _ "lemmego.org/cache/drivers"
 )
 
 func LoadProviders() []app.Provider {

@@ -21,7 +21,7 @@ compose rather than compete.
 ## Install
 
 ```shell
-go get github.com/lemmego/rbac
+go get lemmego.org/rbac
 ```
 
 Three packages, and you will use all three:

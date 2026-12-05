@@ -261,10 +261,11 @@ one process with `lemmego run tasker:schedule`.
   {{< card link="docs/prologue" title="Prologue" icon="book-open" subtitle="The framework from the ground up" >}}
 {{< /cards >}}
 
-## The modules
+## Framework packages
 
-Each is its own Go module and its own repository. A project takes the ones it
-needs and nothing else.
+Lemmego's Go packages share one module and one release version. Import the
+packages your application uses; Go builds the reachable package graph, so the
+other framework packages do not get linked into your application binary.
 
 | | |
 |---|---|

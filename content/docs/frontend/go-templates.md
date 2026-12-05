@@ -34,7 +34,7 @@ The template engine automatically discovers layouts and partials by walking up t
 ## Rendering a Template
 
 ```go
-import "github.com/lemmego/api/res"
+import "lemmego.org/api/res"
 
 func MyHandler(c app.Context) error {
     tmpl := res.NewTemplate(c, "index.page.gohtml")

@@ -21,7 +21,7 @@ remembering to say so.
 ## Install
 
 ```shell
-go get github.com/lemmego/tenancy
+go get lemmego.org/tenancy
 ```
 
 | Package | Holds |

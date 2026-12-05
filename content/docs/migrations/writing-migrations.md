@@ -19,7 +19,7 @@ package migrations
 import (
     "database/sql"
 
-    "github.com/lemmego/migration"
+    "lemmego.org/migration"
 )
 
 func init() {

@@ -31,7 +31,7 @@ func TestAProfileIsPublic(t *testing.T) {
 ## Install
 
 ```shell
-go get github.com/lemmego/apptest
+go get lemmego.org/apptest
 ```
 
 `New` goes through `app.Configure()` and `engine.Handler()` — the same sequence

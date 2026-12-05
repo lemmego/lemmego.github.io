@@ -28,13 +28,13 @@ lemmego orm:fields ./internal/models
 Or, without the framework:
 
 ```bash
-go run github.com/lemmego/orm/cmd/ormgen ./internal/models
+go run lemmego.org/orm/cmd/ormgen ./internal/models
 ```
 
 Most often from a directive in the models package:
 
 ```go
-//go:generate go run github.com/lemmego/orm/cmd/ormgen .
+//go:generate go run lemmego.org/orm/cmd/ormgen .
 ```
 
 | Flag | Meaning |
@@ -66,7 +66,7 @@ it writes:
 
 package models
 
-import "github.com/lemmego/orm"
+import "lemmego.org/orm"
 
 // UserTable is the conventional table name for User.
 const UserTable = "users"

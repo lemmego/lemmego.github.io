@@ -70,56 +70,22 @@ sidebar:
 
 ## Package Summary
 
-| Module | Path | Description |
-|--------|------|-------------|
-| `api` | `github.com/lemmego/api` | Core framework |
-| `auth` | `github.com/lemmego/auth` | Authentication |
-| `cli` | `github.com/lemmego/cli` | CLI tool |
-| `fsys` | `github.com/lemmego/fsys` | File system abstraction |
-| `gpa` | `github.com/lemmego/gpa` | Go Persistence API |
-| `gpagorm` | `github.com/lemmego/gpagorm` | GORM provider |
-| `gpabun` | `github.com/lemmego/gpabun` | Bun provider |
-| `gpamongo` | `github.com/lemmego/gpamongo` | MongoDB provider |
-| `gparedis` | `github.com/lemmego/gparedis` | Redis provider |
-| `orm` | `github.com/lemmego/orm` | Built-in SQL ORM |
-| `gpaorm` | `github.com/lemmego/gpaorm` | GPA provider backed by the built-in ORM |
-| `ormconnector` | `github.com/lemmego/ormconnector` | ORM app provider |
-| `gormconnector` | `github.com/lemmego/gormconnector` | GORM app provider |
-| `bunconnector` | `github.com/lemmego/bunconnector` | Bun app provider |
-| `inertia` | `github.com/lemmego/inertia` | Inertia.js adapter |
-| `templ` | `github.com/lemmego/templ` | Templ bridge |
-| `migration` | `github.com/lemmego/migration` | Database migrations |
+All packages below are published together from the `lemmego.org` Go module.
+They keep separate import paths so applications can depend on the APIs they
+use.
 
-## Core API health
+| Area | Import paths |
+| --- | --- |
+| Core | `lemmego.org/api/...`, `lemmego.org/apptest`, `lemmego.org/cli` |
+| Identity | `lemmego.org/auth`, `lemmego.org/authz`, `lemmego.org/oauth2`, `lemmego.org/rbac`, `lemmego.org/tenancy`, `lemmego.org/modules` |
+| Persistence | `lemmego.org/orm`, `lemmego.org/migration`, `lemmego.org/gpa`, `lemmego.org/gpa/adapters/{bun,gorm,mongo,orm,redis}`, `lemmego.org/connectors/{bun,gorm,orm}` |
+| Application | `lemmego.org/broadcast`, `lemmego.org/cache`, `lemmego.org/fsys`, `lemmego.org/i18n`, `lemmego.org/mail`, `lemmego.org/media`, `lemmego.org/notify`, `lemmego.org/pay`, `lemmego.org/ratelimit`, `lemmego.org/search`, `lemmego.org/seo` |
+| Jobs | `lemmego.org/tasker`, `lemmego.org/tasker/queue` |
+| Frontend and operations | `lemmego.org/inertia`, `lemmego.org/templ`, `lemmego.org/log`, `lemmego.org/observe`, `lemmego.org/mcp` |
 
-The [`api` module](https://github.com/lemmego/api) is the framework's core
-runtime. Its CI runs the race-enabled Go test suite and enforces at least 80%
-statement coverage. Coverage reports are published to [Coveralls](https://coveralls.io/github/lemmego/api?branch=main)
-and [Codecov](https://codecov.io/gh/lemmego/api).
-
-[![Coverage Status](https://coveralls.io/repos/github/lemmego/api/badge.svg?branch=main)](https://coveralls.io/github/lemmego/api?branch=main)
-[![codecov](https://codecov.io/gh/lemmego/api/branch/main/graph/badge.svg)](https://codecov.io/gh/lemmego/api)
-
-## Module Dependencies
-
-```
-api → fsys, migration
-gpa → (standalone)
-gpagorm → gpa, GORM
-gpabun → gpa, Bun
-gpamongo → gpa, MongoDB driver
-gparedis → gpa, go-redis
-orm → (standalone, database/sql only)
-gpaorm → gpa, orm
-ormconnector → api, gpa, orm, gpaorm
-gormconnector → api, gpa, gpagorm
-bunconnector → api, gpa, gpabun
-inertia → api, gonertia
-templ → api, a-h/templ
-auth → api
-cli → (standalone, embeds scaffold templates)
-lemmego → api, gpa, orm, gparedis, inertia, auth, ormconnector, migration, queue
-```
+The module has one version tag. Go's package dependency analysis keeps unused
+framework code out of a built application; sharing a module does not by itself
+link every package into the binary.
 
 ## Next steps
 

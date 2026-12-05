@@ -24,11 +24,11 @@ Only the drivers you import are compiled in:
 
 ```go
 // All four.
-import _ "github.com/lemmego/cache/drivers"
+import _ "lemmego.org/cache/drivers"
 
 // Or just what you need, to keep a Redis client out of the binary.
-import _ "github.com/lemmego/cache/store/memory"
-import _ "github.com/lemmego/cache/store/file"
+import _ "lemmego.org/cache/store/memory"
+import _ "lemmego.org/cache/store/file"
 ```
 
 Drivers register themselves the way `database/sql` drivers do. Selecting a

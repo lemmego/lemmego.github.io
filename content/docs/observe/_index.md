@@ -31,7 +31,7 @@ N+1: 25 executions of SELECT * FROM users WHERE id = ?  (47ms total)
 ## Install
 
 ```bash
-go get github.com/lemmego/observe
+go get lemmego.org/observe
 ```
 
 Entries live in one table, so publish the migration and run it:
@@ -58,8 +58,8 @@ borrows, and before anything whose queries you want recorded:
 ```go
 // bootstrap/providers.go
 import (
-    observeprovider "github.com/lemmego/observe/provider"
-    "github.com/lemmego/observe/watch/observeslog"
+    observeprovider "lemmego.org/observe/provider"
+    "lemmego.org/observe/watch/observeslog"
 )
 
 func LoadProviders() []app.Provider {
@@ -105,7 +105,7 @@ Register a wrapped driver and point your configuration at it:
 ```go
 import (
     "database/sql"
-    "github.com/lemmego/observe"
+    "lemmego.org/observe"
     "github.com/lib/pq"
 )
 

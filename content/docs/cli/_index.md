@@ -22,7 +22,7 @@ Everything here runs from inside your project directory.
 curl -fsSL https://get.lemmego.org | sh
 
 # Via Go — installs a binary called `cmd`; rename it to `lemmego`
-go install github.com/lemmego/cli/cmd@latest
+go install lemmego.org/cli/cmd@latest
 ```
 
 Verify:
@@ -102,7 +102,7 @@ The database, cache and queue each have a **None**. Choosing it removes the
 dependency from `go.mod`, the provider from `bootstrap/providers.go`, the
 configuration file from `internal/configs/`, and the environment variables
 from `.env.example`. A project with all three set to none requires only
-`github.com/lemmego/api`.
+`lemmego.org/api`.
 
 Sessions and storage have a driver choice but no None. The HTTP server wraps
 its router in the session manager, and sessions carry the CSRF token,

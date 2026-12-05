@@ -65,7 +65,7 @@ irm https://get.lemmego.org/ps1 | iex
 If you have Go installed, you can build the CLI yourself:
 
 ```shell
-go install github.com/lemmego/cli/cmd@latest
+go install lemmego.org/cli/cmd@latest
 ```
 
 {{< callout type="warning" >}}

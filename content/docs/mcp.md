@@ -119,13 +119,13 @@ do it — Go has no equivalent of Composer's package auto-discovery — so there
 are two steps, and `mcp:install` tells you if either is missing.
 
 ```shell
-go get github.com/lemmego/mcp
+go get lemmego.org/mcp
 ```
 
 Then register it **last** in `bootstrap/providers.go`:
 
 ```go
-import lemmegomcp "github.com/lemmego/mcp"
+import lemmegomcp "lemmego.org/mcp"
 
 func LoadProviders() []app.Provider {
     providers := []app.Provider{
@@ -221,7 +221,7 @@ exactly what is missing. See
 Update the CLI:
 
 ```shell
-go install github.com/lemmego/cli/cmd@latest
+go install lemmego.org/cli/cmd@latest
 ```
 
 The server speaks over stdin, so it needs a CLI that forwards it —

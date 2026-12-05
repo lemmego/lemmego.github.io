@@ -17,7 +17,7 @@ It is a fixed-window counter stored in the application's cache.
 ## Install
 
 ```shell
-go get github.com/lemmego/ratelimit
+go get lemmego.org/ratelimit
 ```
 
 It needs [`lemmego/cache`](/docs/cache/) registered and nothing else. There is
@@ -30,7 +30,7 @@ plain function.
 import (
     "time"
 
-    "github.com/lemmego/ratelimit"
+    "lemmego.org/ratelimit"
 )
 
 r.Post("/login", ratelimit.Middleware(ratelimit.PerIP(5, time.Minute)), handlers.Login)

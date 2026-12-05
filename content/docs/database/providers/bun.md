@@ -8,14 +8,14 @@ sidebar:
   open: true
 ---
 
-The Bun provider (`github.com/lemmego/gpabun`) wraps [uptrace/bun](https://github.com/uptrace/bun) to provide GPA-compatible SQL access. It's a lighter alternative to GORM with a focus on SQL-first development.
+The Bun provider (`lemmego.org/gpa/adapters/bun`) wraps [uptrace/bun](https://github.com/uptrace/bun) to provide GPA-compatible SQL access. It's a lighter alternative to GORM with a focus on SQL-first development.
 
 ## Setup
 
 ```go
 import (
-    "github.com/lemmego/gpa"
-    "github.com/lemmego/gpabun"
+    "lemmego.org/gpa"
+    "lemmego.org/gpa/adapters/bun"
 )
 
 config := gpa.Config{

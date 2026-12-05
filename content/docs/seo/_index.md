@@ -29,7 +29,7 @@ func Show(c app.Context) error {
 ## Install
 
 ```shell
-go get github.com/lemmego/seo
+go get lemmego.org/seo
 ```
 
 ## Why the head is rendered in Go

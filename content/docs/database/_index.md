@@ -80,17 +80,17 @@ Application Code
 
 | Provider | Package | Type | Status |
 |----------|---------|------|--------|
-| GORM | `github.com/lemmego/gpagorm` | SQL | Production-ready |
-| Bun | `github.com/lemmego/gpabun` | SQL | In development |
-| MongoDB | `github.com/lemmego/gpamongo` | Document | In development |
-| Redis | `github.com/lemmego/gparedis` | Key-Value | Production-ready |
+| GORM | `lemmego.org/gpa/adapters/gorm` | SQL | Production-ready |
+| Bun | `lemmego.org/gpa/adapters/bun` | SQL | In development |
+| MongoDB | `lemmego.org/gpa/adapters/mongo` | Document | In development |
+| Redis | `lemmego.org/gpa/adapters/redis` | Key-Value | Production-ready |
 
 ### Quick Example
 
 ```go
 import (
-    "github.com/lemmego/gpa"
-    "github.com/lemmego/gpagorm"
+    "lemmego.org/gpa"
+    "lemmego.org/gpa/adapters/gorm"
 )
 
 // Create a GORM provider

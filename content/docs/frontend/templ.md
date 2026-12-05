@@ -28,7 +28,7 @@ to set up.
 ## Rendering a Templ Component
 
 ```go
-import "github.com/lemmego/templ"
+import "lemmego.org/templ"
 
 func MyHandler(c app.Context) error {
     return c.Templ(components.Hello("World"))

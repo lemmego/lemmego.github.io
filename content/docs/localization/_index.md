@@ -27,7 +27,7 @@ better answer for those.
 ## Install
 
 ```bash
-go get github.com/lemmego/i18n
+go get lemmego.org/i18n
 ```
 
 Register the provider in `bootstrap/providers.go`, **before** your Inertia

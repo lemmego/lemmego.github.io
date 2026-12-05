@@ -8,14 +8,14 @@ sidebar:
   open: true
 ---
 
-The Redis provider (`github.com/lemmego/gparedis`) wraps the [go-redis](https://github.com/redis/go-redis) client to provide GPA-compatible key-value storage. It supports TTL, batch operations, atomic counters, and pattern matching.
+The Redis provider (`lemmego.org/gpa/adapters/redis`) wraps the [go-redis](https://github.com/redis/go-redis) client to provide GPA-compatible key-value storage. It supports TTL, batch operations, atomic counters, and pattern matching.
 
 ## Setup
 
 ```go
 import (
-    "github.com/lemmego/gpa"
-    "github.com/lemmego/gparedis"
+    "lemmego.org/gpa"
+    "lemmego.org/gpa/adapters/redis"
 )
 
 config := gpa.Config{

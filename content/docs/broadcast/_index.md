@@ -18,7 +18,7 @@ a configuration choice rather than a rewrite.
 ## Install
 
 ```shell
-go get github.com/lemmego/broadcast
+go get lemmego.org/broadcast
 ```
 
 ```go

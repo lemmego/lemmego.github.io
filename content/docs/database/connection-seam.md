@@ -28,7 +28,7 @@ different database from the rest of the application.
 ## The seam
 
 ```go
-import "github.com/lemmego/api/db"
+import "lemmego.org/api/db"
 
 conn, ok := db.Resolve(a)
 if !ok {

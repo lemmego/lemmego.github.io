@@ -27,7 +27,7 @@ r.Post("/webhooks/stripe", pay.WebhookHandler())
 ## Install
 
 ```shell
-go get github.com/lemmego/pay
+go get lemmego.org/pay
 ```
 
 ## Three rules to build on

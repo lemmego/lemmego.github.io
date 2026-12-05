@@ -8,14 +8,14 @@ sidebar:
   open: true
 ---
 
-The GORM provider (`github.com/lemmego/gpagorm`) is the production-ready SQL provider. It wraps [GORM](https://gorm.io/) to provide the full GPA `Repository[T]` interface with migration support.
+The GORM provider (`lemmego.org/gpa/adapters/gorm`) is the production-ready SQL provider. It wraps [GORM](https://gorm.io/) to provide the full GPA `Repository[T]` interface with migration support.
 
 ## Setup
 
 ```go
 import (
-    "github.com/lemmego/gpa"
-    "github.com/lemmego/gpagorm"
+    "lemmego.org/gpa"
+    "lemmego.org/gpa/adapters/gorm"
 )
 
 config := gpa.Config{

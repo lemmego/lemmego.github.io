@@ -173,13 +173,13 @@ navigation; the module owns its workflow screen implementation.
 
 | Provider | Package | Purpose |
 |----------|---------|---------|
-| `fs.Provider` | `github.com/lemmego/api/providers/fs` | File system abstraction |
-| `session.Provider` | `github.com/lemmego/api/providers/session` | Session management |
-| `inertia.Provider` | `github.com/lemmego/inertia` | Inertia.js integration |
-| `ormconnector.Provider` | `github.com/lemmego/ormconnector` | Built-in ORM database connection |
-| `gormconnector.Provider` | `github.com/lemmego/gormconnector` | GORM database connection |
-| `bunconnector.Provider` | `github.com/lemmego/bunconnector` | Bun ORM database connection |
-| `auth.Provider` | `github.com/lemmego/auth` | Authentication |
+| `fs.Provider` | `lemmego.org/api/providers/fs` | File system abstraction |
+| `session.Provider` | `lemmego.org/api/providers/session` | Session management |
+| `inertia.Provider` | `lemmego.org/inertia` | Inertia.js integration |
+| `ormconnector.Provider` | `lemmego.org/connectors/orm` | Built-in ORM database connection |
+| `gormconnector.Provider` | `lemmego.org/connectors/gorm` | GORM database connection |
+| `bunconnector.Provider` | `lemmego.org/connectors/bun` | Bun ORM database connection |
+| `auth.Provider` | `lemmego.org/auth` | Authentication |
 
 ## Next steps
 

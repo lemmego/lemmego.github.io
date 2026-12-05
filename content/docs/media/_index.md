@@ -32,7 +32,7 @@ result, err := manager.Ingest(ctx, upload, media.Request{
 ## Install
 
 ```shell
-go get github.com/lemmego/media
+go get lemmego.org/media
 ```
 
 It is pure Go: no CGO, no subprocess, nothing to install on the host. Tools

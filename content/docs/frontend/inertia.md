@@ -35,7 +35,7 @@ The Inertia provider is registered in `bootstrap/providers.go`:
 
 ```go
 import (
-    "github.com/lemmego/inertia"
+    "lemmego.org/inertia"
 )
 
 func LoadProviders() []app.Provider {
@@ -73,7 +73,7 @@ The provider automatically configures default options: version from manifest fil
 ## Rendering a Page
 
 ```go
-import "github.com/lemmego/inertia"
+import "lemmego.org/inertia"
 
 func MyHandler(c app.Context) error {
     return inertia.Respond(c, "Users/Index", map[string]any{
@@ -434,7 +434,7 @@ Vite options: `WithEntryPoints`, `WithBuildManifest`, `WithHotFile`, `WithHotRel
 ## Testing
 
 ```go
-import "github.com/lemmego/inertia"
+import "lemmego.org/inertia"
 
 func TestPageResponse(t *testing.T) {
     assertion := inertia.AssertFromReader(t, resp.Body)

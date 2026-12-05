@@ -297,7 +297,7 @@ Modules share no release train, so bump the ones you use and let the module
 graph settle the rest:
 
 ```shell
-go get -u github.com/lemmego/api@latest
+go get -u lemmego.org/api@latest
 go mod tidy
 go build ./...
 ```

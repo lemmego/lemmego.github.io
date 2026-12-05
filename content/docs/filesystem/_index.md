@@ -158,7 +158,7 @@ that serves your disk has to be imported somewhere:
 ```go
 // bootstrap/providers.go
 import (
-    _ "github.com/lemmego/fsys/s3"  // or fsys/gcs
+    _ "lemmego.org/fsys/s3"  // or fsys/gcs
 )
 ```
 
@@ -169,7 +169,7 @@ until the disk is first opened rather than appearing at compile time:
 ```text
 fsys: no driver "s3" is registered (have: [local memory]). A driver registers
 itself when its package is imported, so this usually means a missing blank
-import such as _ "github.com/lemmego/fsys/s3"
+import such as _ "lemmego.org/fsys/s3"
 ```
 
 The arrangement exists because the alternative was worse. Serving S3 and GCS
@@ -196,7 +196,7 @@ Stores files on Amazon S3, or an S3-compatible service such as Cloudflare R2.
 It lives in `fsys/s3`, for the reason above:
 
 ```go
-import "github.com/lemmego/fsys/s3"
+import "lemmego.org/fsys/s3"
 
 storage, err := s3.New(bucket, region, key, secret, endpoint)
 ```
@@ -209,7 +209,7 @@ are generated as pre-signed URLs with 15-minute expiry by default.
 Stores files on Google Cloud Storage, from `fsys/gcs`:
 
 ```go
-import "github.com/lemmego/fsys/gcs"
+import "lemmego.org/fsys/gcs"
 
 storage, err := gcs.New(projectID, bucket, serviceAccountKey)
 ```

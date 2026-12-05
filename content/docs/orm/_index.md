@@ -59,8 +59,8 @@ If you want both, [`gpaorm`](/docs/orm/gpa-adapter) implements the GPA contracts
 A project scaffolded with `lemmego new` already has it. To add it by hand:
 
 ```bash
-go get github.com/lemmego/orm
-go get github.com/lemmego/ormconnector   # wires it into the app lifecycle
+go get lemmego.org/orm
+go get lemmego.org/connectors/orm   # wires it into the app lifecycle
 ```
 
 Register the connector in `bootstrap/providers.go`:

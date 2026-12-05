@@ -21,7 +21,7 @@ uses to ask you about your project.
 ### Ask
 
 ```go
-import "github.com/lemmego/api/cmder"
+import "lemmego.org/api/cmder"
 
 name := cmder.Ask("What is your name?", nil).Result
 ```

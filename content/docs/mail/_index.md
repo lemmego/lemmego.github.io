@@ -16,11 +16,11 @@ the HTML and text bodies, a transport sends it, and
 ## Install
 
 ```shell
-go get github.com/lemmego/mail
+go get lemmego.org/mail
 ```
 
 ```go
-import "github.com/lemmego/mail"
+import "lemmego.org/mail"
 
 type Welcome struct{ User *models.User }
 
@@ -191,7 +191,7 @@ an interceptor can present any certificate and read every message.
 ## Testing
 
 ```go
-import "github.com/lemmego/mail/mailtest"
+import "lemmego.org/mail/mailtest"
 
 recorder := mailtest.NewRecorder()
 a := apptest.New(t, apptest.WithProviders(&mail.Provider{Transport: recorder}))

@@ -37,7 +37,7 @@ nothing for you to call:
 // internal/configs/app.go
 package configs
 
-import "github.com/lemmego/api/config"
+import "lemmego.org/api/config"
 
 func init() {
     config.Set("app", config.M{
@@ -217,7 +217,7 @@ You can add your own configuration by creating new files in `internal/configs/`:
 // internal/configs/mail.go
 package configs
 
-import "github.com/lemmego/api/config"
+import "lemmego.org/api/config"
 
 func init() {
     config.Set("mail", config.M{
