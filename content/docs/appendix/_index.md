@@ -76,7 +76,7 @@ use.
 
 | Area | Import paths |
 | --- | --- |
-| Core | `lemmego.org/api/...`, `lemmego.org/apptest`, `lemmego.org/cli` |
+| Core | `lemmego.org/...`, `lemmego.org/apptest`, `lemmego.org/cli` |
 | Identity | `lemmego.org/auth`, `lemmego.org/authz`, `lemmego.org/oauth2`, `lemmego.org/rbac`, `lemmego.org/tenancy`, `lemmego.org/modules` |
 | Persistence | `lemmego.org/orm`, `lemmego.org/migration`, `lemmego.org/gpa`, `lemmego.org/gpa/adapters/{bun,gorm,mongo,orm,redis}`, `lemmego.org/connectors/{bun,gorm,orm}` |
 | Application | `lemmego.org/broadcast`, `lemmego.org/cache`, `lemmego.org/fsys`, `lemmego.org/i18n`, `lemmego.org/mail`, `lemmego.org/media`, `lemmego.org/notify`, `lemmego.org/pay`, `lemmego.org/ratelimit`, `lemmego.org/search`, `lemmego.org/seo` |
