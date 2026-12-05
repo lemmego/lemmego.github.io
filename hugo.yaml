@@ -1,6 +1,15 @@
 # Hugo configuration file
 title: Lemmego
 
+# The Go tool parses vanity metadata as XML-like markup. Keep the rendered
+# document's metadata tags quoted and suppress Hugo's injected HTML-only tag.
+disableHugoGeneratorInject: true
+
+minify:
+  tdewolff:
+    html:
+      keepQuotes: true
+
 # import hextra as module
 module:
   imports:
