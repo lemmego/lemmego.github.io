@@ -12,7 +12,7 @@
 <div class="hero">
   {{ partial "custom/gopher.html" . }}
   <div class="hero-content hx:max-w-[90rem] hx:mx-auto hx:px-6 hx:text-center">
-    <a href="https://github.com/lemmego/cli/releases/latest" class="hero-badge">
+    <a href="https://github.com/lemmego/lemmego/releases/latest" class="hero-badge">
       {{ partial "utils/icon.html" (dict "name" "sparkles" "attributes" "height=14") }}
       {{ with site.Params.latestRelease }}{{ . }}{{ else }}{{ site.Params.version }}{{ end }}
     </a>

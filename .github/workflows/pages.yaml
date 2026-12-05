@@ -58,9 +58,9 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          version=$(gh release view --repo lemmego/cli --json tagName -q .tagName 2>/dev/null || true)
+          version=$(gh release view --repo lemmego/lemmego --json tagName -q .tagName 2>/dev/null || true)
           if [ -z "$version" ]; then
-            echo "Could not resolve the latest lemmego/cli release; falling back to params.version" >&2
+            echo "Could not resolve the latest lemmego/lemmego release; falling back to params.version" >&2
           else
             echo "Latest release: $version"
             echo "version=$version" >> "$GITHUB_OUTPUT"
