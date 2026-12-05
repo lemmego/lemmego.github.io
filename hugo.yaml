@@ -34,7 +34,7 @@ menu:
     #   pageRef: /about
     #   weight: 2
     - name: Repo ↗
-      url: "https://github.com/lemmego"
+      url: "https://github.com/lemmego/lemmego"
       weight: 2
     - name: Search
       weight: 3
@@ -42,14 +42,14 @@ menu:
         type: search
     - name: GitHub
       weight: 4
-      url: "https://github.com/lemmego"
+      url: "https://github.com/lemmego/lemmego"
       params:
         icon: github
-    - name: Discord
-      weight: 5
-      url: "https://discord.gg/JcJUt3qwE"
-      params:
-        icon: discord
+    # - name: Discord
+    #   weight: 5
+    #   url: "https://discord.gg/JcJUt3qwE"
+    #   params:
+    #     icon: discord
 
 
 params:
@@ -57,12 +57,16 @@ params:
   # from the newest lemmego/lemmego release at build time; the hero prefers it and
   # falls back to version here, so a failed lookup shows a stale value rather
   # than an empty badge. Keep version roughly current for local builds.
-  version: v0.1.0
+  version: v0.2.1
   latestRelease: ""
 
   navbar:
-    displayTitle: true
-    displayLogo: false
+    displayTitle: false
+    displayLogo: true
+    logo:
+      path: images/lemmego-log.svg
+      width: 152
+      height: 28
 
   footer:
     displayCopyright: false

@@ -8,9 +8,9 @@
   made here and did not match in dark mode.
 */
 :root {
-  --primary-hue: 0;
-  --primary-saturation: 70%;
-  --primary-lightness: 45%;
+  --primary-hue: 355deg;
+  --primary-saturation: 77%;
+  --primary-lightness: 52%;
 }
 
 /* ---------------------------------------------------------------- hero -- */
