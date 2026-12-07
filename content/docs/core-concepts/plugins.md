@@ -21,10 +21,11 @@ lemmego plugin new inventory-sync \
   --developer "Example Developer" \
   --email dev@example.com \
   --module github.com/example/inventory-sync \
-  --min-framework v0.2.3 \
+  --min-framework v0.2.8 \
   --kind integration \
   --capability crm.customer-sync \
   --requires database:sql:postgres \
+  --requires-any persistence:orm,persistence:gorm \
   --optional-requires queue:redis
 ```
 
@@ -51,17 +52,22 @@ dependencies belong in its `go.mod`; Go installs them when the host adds the
 plugin. Host capabilities describe selected integrations such as the chosen
 ORM adapter, which Go imports alone cannot reliably determine.
 
-The `--capability`, `--requires`, `--optional-requires`, and `--after` flags
-can each be repeated. Plugins can declare `capabilities` they provide,
-`requires` they need, and
-`optionalRequires` that enable extra behavior. New Lemmego projects record
-their selected adapters and modules in `.lemmego/project.json`. Capability
-names include `database:sql:postgres`, `persistence:orm`, `auth`, and
-`module:search`. `plugin sync` warns and omits a provider when a required
-capability is unavailable; it warns but keeps the provider when only an
-optional capability is missing. A project created before this metadata existed
-keeps its plugins enabled and gets a warning when their requirements cannot be
-checked.
+The `--capability`, `--requires`, `--requires-any`, `--optional-requires`, and
+`--after` flags can each be repeated. Plugins can declare `capabilities` they
+provide, `requires` they need together, and `requiresAny` groups where at least
+one capability from each group must be available. For example, a plugin can
+support either the ORM or GORM adapter without requiring both. Each
+`--requires-any` flag takes one comma-separated group; repeat the flag for
+additional groups. `optionalRequires` lists capabilities that enable extra
+behavior. New Lemmego projects record their selected adapters and modules in
+`.lemmego/project.json`. Capability names include `database:sql:postgres`,
+`persistence:orm`, `auth`, and `module:search`. `plugin sync` warns and omits a
+provider when a required capability is unavailable or an alternative group
+has no match; it warns but keeps the provider when only an optional capability
+is missing. A project created before this metadata existed keeps its plugins
+enabled and gets a warning when their requirements cannot be checked.
+Alternative groups use manifest schema 2 and require Lemmego v0.2.8 or newer;
+the CLI keeps older manifests at schema 1 when they do not declare alternatives.
 
 These are app capabilities rather than a second list of Go imports. A plugin's
 own `go.mod` declares the packages it needs to compile. Capabilities describe
@@ -77,6 +83,7 @@ declare:
 {
   "capabilities": ["crm.customer-sync"],
   "requires": ["database:sql:postgres", "module:search"],
+  "requiresAny": [["persistence:orm", "persistence:gorm"]],
   "optionalRequires": ["queue:redis"]
 }
 ```
