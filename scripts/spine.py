@@ -39,6 +39,8 @@ ORDER: list[tuple[str, list[str]]] = [
         "core-concepts/application-bootstrap.md",
         "core-concepts/service-container.md",
         "core-concepts/provider-plugin-system.md",
+        "core-concepts/plugins.md",
+        "core-concepts/tenant-feature-modules.md",
         "core-concepts/dependency-injection.md",
         "core-concepts/event-system.md",
     ]),
