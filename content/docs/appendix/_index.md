@@ -79,7 +79,7 @@ use.
 | Core | `lemmego.org/...`, `lemmego.org/apptest`, `lemmego.org/cli` |
 | Identity | `lemmego.org/auth`, `lemmego.org/authz`, `lemmego.org/oauth2`, `lemmego.org/rbac`, `lemmego.org/tenancy`, `lemmego.org/modules` |
 | Persistence | `lemmego.org/orm`, `lemmego.org/migration`, `lemmego.org/gpa`, `lemmego.org/gpa/adapters/{bun,gorm,mongo,orm,redis}`, `lemmego.org/connectors/{bun,gorm,orm}` |
-| Application | `lemmego.org/broadcast`, `lemmego.org/cache`, `lemmego.org/fsys`, `lemmego.org/i18n`, `lemmego.org/mail`, `lemmego.org/media`, `lemmego.org/notify`, `lemmego.org/pay`, `lemmego.org/ratelimit`, `lemmego.org/search`, `lemmego.org/seo` |
+| Application | `lemmego.org/ai`, `lemmego.org/broadcast`, `lemmego.org/cache`, `lemmego.org/fsys`, `lemmego.org/i18n`, `lemmego.org/mail`, `lemmego.org/media`, `lemmego.org/notify`, `lemmego.org/pay`, `lemmego.org/ratelimit`, `lemmego.org/search`, `lemmego.org/seo` |
 | Jobs | `lemmego.org/tasker`, `lemmego.org/tasker/queue` |
 | Frontend and operations | `lemmego.org/inertia`, `lemmego.org/templ`, `lemmego.org/log`, `lemmego.org/observe`, `lemmego.org/mcp` |
 

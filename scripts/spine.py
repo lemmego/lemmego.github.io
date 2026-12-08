@@ -125,6 +125,7 @@ ORDER: list[tuple[str, list[str]]] = [
         "search/_index.md",
         "seo/_index.md",
         "payments/_index.md",
+        "ai/_index.md",
         "localization/_index.md",
     ]),
     ("OAuth2 server", [

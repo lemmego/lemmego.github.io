@@ -31,6 +31,8 @@ go get lemmego.org/tenancy
 | `tenancy/hostname` | the domain layout: which host is which surface |
 | `tenancy/sqlstore` | a `Registry` backed by a table |
 | `tenancy/rls` | PostgreSQL row-level security |
+| `tenancy/customdomain` | DNS checks and lifecycle helpers for customer-owned domains |
+| `tenancy/customdomain/cloudflare` | Cloudflare for SaaS hostname registration |
 
 It needs the [ORM](/docs/orm/) and, for row-level security, PostgreSQL.
 
@@ -119,6 +121,46 @@ protected routes still require membership authorization.
 A zero `Config.Hostnames.AppDomain` is refused rather than defaulted: resolving
 every host to one surface because nobody configured a domain is not a sensible
 default.
+
+### Register a customer domain with Cloudflare
+
+`tenancy/customdomain` keeps DNS and edge-provider operations separate from
+your tenant records. Store the hostname, tenant, and verification state in
+your own database; keep the edge ID so you can resume synchronization after a
+retry. The Cloudflare adapter uses Custom Hostnames for SaaS:
+
+```go
+import (
+    "lemmego.org/tenancy/customdomain"
+    "lemmego.org/tenancy/customdomain/cloudflare"
+)
+
+edge, err := cloudflare.New(cloudflare.Config{
+    APIToken: config.MustEnv("CLOUDFLARE_API_TOKEN", ""),
+    ZoneID:   config.MustEnv("CLOUDFLARE_ZONE_ID", ""),
+})
+if err != nil {
+    return err
+}
+
+host, err := customdomain.Sync(ctx, edge, savedEdgeID, "portal.customer.example")
+if err != nil {
+    return err
+}
+cnameOK, err := customdomain.CNAMEPointsTo(ctx, nil, host.Name, fallbackOrigin)
+if err != nil {
+    return err
+}
+verified := customdomain.Ready(cnameOK, host)
+```
+
+`Sync` recovers if Cloudflare created a hostname but your request lost the
+response. It also switches certificate validation to HTTP when Cloudflare
+first requests a TXT ownership record, so the customer only needs to point a
+CNAME at your fallback origin. Mark the hostname verified only when `Ready`
+returns true; your `HostResolver` should then return that tenant only for
+verified, active records. The API token needs SSL and Certificates edit
+permission for the zone.
 
 ## Read the current tenant
 

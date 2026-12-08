@@ -2,7 +2,7 @@
 title: Payments
 type: docs
 prev: docs/seo/
-next: docs/localization/
+next: docs/ai/
 weight: 134
 sidebar:
   open: true
@@ -29,6 +29,33 @@ r.Post("/webhooks/stripe", pay.WebhookHandler())
 ```shell
 go get lemmego.org/pay
 ```
+
+## Choose a gateway
+
+The Stripe and Paddle adapters implement the same billing interface. Stripe
+returns a hosted checkout URL. Paddle returns the client-side data your page
+passes to Paddle.js:
+
+```go
+import "lemmego.org/pay/paddle"
+
+gateway := paddle.New(paddle.Config{
+    APIKey:   config.MustEnv("PADDLE_API_KEY", ""),
+    Secrets:  []string{config.MustEnv("PADDLE_WEBHOOK_SECRET", "")},
+    LiveMode: config.MustEnv("PADDLE_LIVE_MODE", false),
+})
+```
+
+Use Paddle catalog prices for recurring and one-time purchases. Configure
+trials on the price. Paddle does not accept per-checkout cancel URLs or
+idempotency keys; requests that set those options return `pay.ErrUnsupported`
+instead of silently ignoring them. The Paddle customer portal uses its
+configured exit destination.
+
+The shared `pay.WebhookHandler` reads the signature supplied by the gateway.
+Paddle returns HTTP 200 for an invalid signature after recording a warning,
+because Paddle retries non-2xx responses; storage failures still return 500 so
+Paddle can retry them.
 
 ## Three rules to build on
 

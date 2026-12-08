@@ -1,9 +1,9 @@
 ---
 title: Localization
 type: docs
-prev: docs/payments/
+prev: docs/ai/
 next: docs/oauth2/
-weight: 135
+weight: 136
 sidebar:
   open: true
 ---

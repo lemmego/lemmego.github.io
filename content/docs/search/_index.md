@@ -8,9 +8,10 @@ sidebar:
   open: true
 ---
 
-`lemmego/search` adds full-text search over Postgres `tsvector` columns your
-tables already have. It turns what somebody typed into a safe query, and
-returns results grouped by source with highlighted snippets.
+`lemmego/search` provides full-text search over Postgres and external search
+engines. Its default Postgres engine queries the `tsvector` columns your tables
+already have, turns what somebody typed into a safe query, and returns results
+grouped by source with highlighted snippets.
 
 **The default engine holds no index of its own**: it queries generated
 `tsvector` columns and GIN indexes that your migrations created. If your tables
@@ -18,7 +19,7 @@ do not have them yet, add them first — it is cheap in a new migration and an
 expensive retrofit on a large live table.
 
 That is the default and not the only option. The engine is pluggable, and
-Meilisearch ships alongside Postgres; see [Choosing an
+Meilisearch and Typesense adapters ship alongside Postgres; see [Choosing an
 engine](#choosing-an-engine) for what changes when you switch.
 
 ```go
@@ -222,9 +223,12 @@ An engine is selected from configuration and built once:
 
 ```go
 engine, err := search.Build(ctx, &search.Config{
-    Engine:   search.EngineMeili,          // or EnginePostgres, the default
-    Prefix:   "myapp_prod",
-    Meili:    search.MeiliConfig{Host: "http://127.0.0.1:7700", APIKey: key},
+    Engine: search.EngineTypesense,
+    Prefix: "myapp_prod",
+    Typesense: search.TypesenseConfig{
+        Host: "http://127.0.0.1:8108", SearchAPIKey: searchKey,
+        WriteAPIKey: writeKey, // omit from read-only web processes
+    },
 })
 ```
 
@@ -237,21 +241,21 @@ of limits.
 `Flush`. An instance shared between environments wants one: without it, a
 `search:flush posts` run from a laptop empties production's `posts` index.
 
-Engines that are not built in register themselves when their package is
-imported, the same arrangement as [a filesystem
-driver](/docs/filesystem/#a-cloud-disk-needs-one-blank-import):
+Network-backed engines register themselves when their package is imported.
+This keeps their client dependencies out of applications that use only
+Postgres:
 
 ```go
-import _ "lemmego.org/search/engines"
+import _ "lemmego.org/search/engine/meili"
+import _ "lemmego.org/search/engine/typesense"
 ```
 
 Postgres is deliberately not in there — it needs nothing but `database/sql`, so
 it is in the root and registers itself. Without the import, `Build` says so:
 
 ```text
-search: no engine registered for "meilisearch" (registered: [postgres]);
-import lemmego.org/search/engines to register the ones that are not
-built in
+search: no engine registered for "typesense" (registered: [postgres]);
+import lemmego.org/search/engine/typesense to register it
 ```
 
 ### What changes when you switch
@@ -259,11 +263,12 @@ built in
 Engines are not interchangeable, and `Capabilities()` is how one says so
 rather than pretending:
 
-| | Postgres | an external engine |
-|---|---|---|
-| `RelationalVisibility` | yes — `Visible` is SQL over your own rows | no |
-| `FilterVisibility` | no | yes — an expression over indexed fields |
-| `ExactTotals` | yes, `Group.Total` is a count | no, it is an estimate |
+| | Postgres | Meilisearch | Typesense |
+|---|---|---|---|
+| `RelationalVisibility` | yes — `Visible` is SQL over your own rows | no | no |
+| `FilterVisibility` | no | yes — indexed filters | yes — indexed filters |
+| `ExactTotals` | yes, `Group.Total` is a count | no, it is an estimate | yes |
+| Semantic and hybrid search | no | no | yes |
 
 The first row is the one with teeth. A `Visible` rule like three nested
 `EXISTS` over `follows` and `circle_members` is a live join against mutable

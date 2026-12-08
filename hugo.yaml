@@ -57,7 +57,7 @@ params:
   # from the newest lemmego/lemmego release at build time; the hero prefers it and
   # falls back to version here, so a failed lookup shows a stale value rather
   # than an empty badge. Keep version roughly current for local builds.
-  version: v0.2.1
+  version: v0.3.0
   latestRelease: ""
 
   navbar:

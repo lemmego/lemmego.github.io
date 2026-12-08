@@ -13,10 +13,29 @@ the exception: it collects the changes that need action when you move an
 existing project forward, so you can read it once after an upgrade and ignore
 it the rest of the time.
 
-Modules are versioned independently. Only the ones listed here have changes
-that affect code you have already written.
+Before v0.3.0, framework packages were versioned independently; the older
+entries below retain those historical version numbers. From v0.3.0 onward,
+they share one Go module and one version tag. Upgrade with
+`go get lemmego.org/<package>@v0.3.0`; Go compiles only the packages your
+application imports.
 
 ## Additive changes
+
+### Framework v0.3.0 — AI, Paddle, Typesense and custom domains
+
+This release adds provider-neutral text generation (`lemmego.org/ai`), an
+OpenAI-compatible adapter, Paddle billing, Typesense search, and custom-domain
+registration with a Cloudflare for SaaS adapter. See [AI](/docs/ai/),
+[Payments](/docs/payments/), [Search](/docs/search/) and
+[Multi-tenancy](/docs/tenancy/) for setup and limits.
+
+All framework packages resolve from the same module version. For example:
+
+```sh
+go get lemmego.org/ai@v0.3.0 lemmego.org/pay@v0.3.0 lemmego.org/search@v0.3.0 lemmego.org/tenancy@v0.3.0
+```
+
+Existing users of the shared packages do not need to import the new packages.
 
 ### `api` v0.18.0 — configure the HTTP bind host
 
