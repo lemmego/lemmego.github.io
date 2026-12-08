@@ -63,9 +63,10 @@ behavior. New Lemmego projects record their selected adapters and modules in
 `.lemmego/project.json`. Capability names include `database:sql:postgres`,
 `persistence:orm`, `auth`, and `module:search`. `plugin sync` warns and omits a
 provider when a required capability is unavailable or an alternative group
-has no match; it warns but keeps the provider when only an optional capability
-is missing. A project created before this metadata existed keeps its plugins
-enabled and gets a warning when their requirements cannot be checked.
+has no match, or when the application's pinned Lemmego version is below the
+plugin's declared minimum; it warns but keeps the provider when only an optional
+capability is missing. A project created before this metadata existed keeps its
+plugins enabled and gets a warning when their requirements cannot be checked.
 Alternative groups use manifest schema 2 and require Lemmego v0.2.8 or newer;
 the CLI keeps older manifests at schema 1 when they do not declare alternatives.
 
@@ -155,6 +156,11 @@ The archive contains tracked files only and rejects common secret-file names.
 
 ## Publish a release
 
+The Lemmego Marketplace is a separate Lemmego application deployed at
+[`marketplace.lemmego.org`](https://marketplace.lemmego.org); it is not bundled
+into the framework or application binary. It owns developer accounts, plugin
+listings, release intake, validation, review, and the approved Go module proxy.
+
 Create a developer account and plugin listing at
 [`marketplace.lemmego.org`](https://marketplace.lemmego.org). The developer
 workspace manages the public developer profile and listing details, including
@@ -177,18 +183,26 @@ The CLI checks that the tagged commit is the current plugin source, packages
 tracked files from a clean working tree, and uses OAuth device authorization
 plus an authenticator or recovery code to submit the archive. Marketplace workers
 validate the manifest and build the plugin and a generated host application in
-a Docker sandbox. Passing releases enter the staff review queue. Approval makes
-the listing and release available in the public catalog and module proxy; a
-rejected release includes a review reason.
+a Docker sandbox. If the plugin declares a frontend contribution, the sandbox
+also builds its declared pages, entries, and styles with a minimal Vite host.
+Passing releases enter the staff review queue. Approval makes the listing and
+release available in the public catalog and module proxy; a rejected release
+includes a review reason.
 
 ## Contributions and compatibility
 
 A provider may implement Lemmego's optional contribution interfaces for routes,
 commands, middleware, and shutdown. Feature modules may additionally contribute
 permissions, migrations, navigation, and tenant enablement. Frontend and mobile
-assets use their respective package manifests; see [Provider and plugin
-system](/docs/core-concepts/provider-plugin-system/) and [Mobile module
+assets use their respective package manifests; see [Vite frontend
+contributions](/docs/frontend/vite/), [Provider and plugin
+system](/docs/core-concepts/provider-plugin-system/), and [Mobile module
 contributions](/docs/frontend/mobile-contributions/).
+
+For web contributions, `lemmego.frontend.json` can declare npm packages in
+`peerDependencies`. The host application installs those packages in its own
+`package.json`; `lemmego frontend sync` warns when a declared peer is missing
+but does not modify package-manager files.
 
 A feature module implements `modules/host.Plugin` in addition to
 `app.Provider`. The generated `plugins.LinkedModuleRegistry()` helper collects
