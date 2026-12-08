@@ -202,7 +202,9 @@ contributions](/docs/frontend/mobile-contributions/).
 For web contributions, `lemmego.frontend.json` can declare npm packages in
 `peerDependencies`. The host application installs those packages in its own
 `package.json`; `lemmego frontend sync` warns when a declared peer is missing
-but does not modify package-manager files.
+but does not modify package-manager files. Declare every package the frontend
+source imports other than the framework runtime: those are the only packages
+the host resolves on the module's behalf.
 
 A feature module implements `modules/host.Plugin` in addition to
 `app.Provider`. The generated `plugins.LinkedModuleRegistry()` helper collects
