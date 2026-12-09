@@ -37,6 +37,12 @@ instructions:
 
 The rest supply context about your running application.
 
+If a `go.work` supplies a module — you are working against a local checkout
+of the framework — `module-api` shows that checkout's API, which is what your
+project builds against, and says so: its version reads as the workspace plus
+the version your `go.mod` pins, so you can tell when the two may differ.
+`list-modules` reports the version the same way.
+
 `list-modules` covers the question the other two cannot. `module-api` runs
 inside your project, so a module you have not added answers `no required
 module provides package …` — which reads as "there is no such thing". An agent

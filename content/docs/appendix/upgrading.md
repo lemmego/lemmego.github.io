@@ -16,10 +16,44 @@ it the rest of the time.
 Before v0.3.0, framework packages were versioned independently; the older
 entries below retain those historical version numbers. From v0.3.0 onward,
 they share one Go module and one version tag. Upgrade with
-`go get lemmego.org/<package>@v0.3.2`; Go compiles only the packages your
+`go get lemmego.org/<package>@v0.3.5`; Go compiles only the packages your
 application imports.
 
 ## Additive changes
+
+### Framework v0.3.5 — CORS middleware
+
+Adds `middleware.RouterCORS` and `middleware.CORS` for routes that a page on
+another origin calls. See [CORS](/docs/http/middleware#cors). If you wrote your
+own CORS middleware, you can replace it; nothing changes if you keep it.
+
+The MCP server's `module-api` and `list-modules` now say when a
+module comes from a `go.work` workspace rather than the version `go.mod` pins.
+New CLI scaffolds pin the framework at v0.3.5:
+
+```sh
+go get lemmego.org@v0.3.5
+```
+
+### Framework v0.3.4 — mail: Cc, Bcc, attachments and HTTP API drivers
+
+`lemmego.org/mail` adds Cc and Bcc recipients, attachments and inline images,
+a `Message-ID` on every message, and drivers for Mailgun, Postmark and Resend
+alongside SMTP. SMTP gains `LOGIN` and XOAuth2 authentication and a
+configurable `EHLO` name. A queued message that can never be delivered now
+fails at once instead of being retried. See [Mail](/docs/mail/).
+
+Check one thing when you upgrade:
+
+- **A custom header that the message writes itself is now refused.** If you
+  set `From`, `To`, `Cc`, `Bcc`, `Reply-To`, `Subject`, `Date`,
+  `Message-ID` or a MIME header through `Message.Headers`, move it to the
+  matching field, or drop it. A header value containing
+  a line break is refused too.
+
+Projects generated with the mail module can choose a transport with
+`MAIL_MAILER`; an existing project keeps its own `internal/plugins/mail.go`
+until you copy the new one from a fresh project.
 
 ### Framework v0.3.2 — DeepSeek AI adapter
 
