@@ -9,9 +9,9 @@ sidebar:
 ---
 
 Use `lemmego/ai` to call a text model through one provider-neutral client. The
-package includes an OpenAI-compatible Chat Completions adapter and supports
-single completions, streamed output, structured JSON answers, and bounded tool
-calls.
+framework includes OpenAI, Anthropic, Google, and DeepSeek adapters. Supported
+operations vary by provider; the shared API covers single completions,
+streaming, structured answers, and bounded tool calls.
 
 ## Install and register a provider
 
@@ -53,6 +53,29 @@ func AIProvider() app.Provider {
 Register that provider with the rest of your application providers. The
 `ai/openai` adapter requires HTTPS except for localhost, and rejects endpoint
 URLs with credentials, query parameters, or fragments.
+
+For DeepSeek, use the dedicated adapter to configure thinking mode and
+reasoning effort:
+
+```go
+import "lemmego.org/ai/deepseek"
+
+text, err := deepseek.New(deepseek.Config{
+    APIKey:          config.MustEnv("DEEPSEEK_API_KEY", ""),
+    Thinking:        deepseek.ThinkingDisabled,
+    ReasoningEffort: deepseek.ReasoningEffortHigh,
+})
+if err != nil {
+    return err
+}
+
+providers := map[string]ai.Provider{"deepseek": text}
+```
+
+Register it with `aiprovider.Provider`, then choose `Provider: "deepseek"` and
+a DeepSeek model ID such as `deepseek-v4-flash` on each request. DeepSeek JSON
+mode does not enforce arbitrary JSON Schemas, so validate decoded output in
+your application.
 
 ## Generate a response
 
@@ -151,8 +174,8 @@ result, err := ai.DecodeOutput[rewrite](response)
 
 ## Limits
 
-- The included adapter supports Chat Completions. Embeddings, images, and
-  audio are not included.
+- Embeddings, image generation, and audio are not included. Text, streaming,
+  tool-calling, and structured-output support varies by adapter.
 - The client does not retry failed provider calls. Retry in the calling
   feature only when it knows the request is safe to repeat.
 - `MaxTokens` caps generated output; the package does not count input tokens

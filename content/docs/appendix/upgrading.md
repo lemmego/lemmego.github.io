@@ -16,10 +16,20 @@ it the rest of the time.
 Before v0.3.0, framework packages were versioned independently; the older
 entries below retain those historical version numbers. From v0.3.0 onward,
 they share one Go module and one version tag. Upgrade with
-`go get lemmego.org/<package>@v0.3.1`; Go compiles only the packages your
+`go get lemmego.org/<package>@v0.3.2`; Go compiles only the packages your
 application imports.
 
 ## Additive changes
+
+### Framework v0.3.2 — DeepSeek AI adapter
+
+Adds `lemmego.org/ai/deepseek` for DeepSeek text generation, streaming, tool
+calls, and JSON mode, with configurable thinking and reasoning effort. New CLI
+scaffolds now pin the framework at v0.3.2. Existing projects can update with:
+
+```sh
+go get lemmego.org@v0.3.2
+```
 
 ### Framework v0.3.1 — scaffold version pin
 
