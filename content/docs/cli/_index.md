@@ -1,9 +1,9 @@
 ---
 title: "CLI & Generators"
 type: docs
-prev: docs/oauth2/tokens-and-keys
+prev: docs/oauth2/third-party-apis
 next: docs/testing/
-weight: 150
+weight: 160
 sidebar:
   open: true
 ---
@@ -30,6 +30,8 @@ Verify:
 ```shell
 lemmego --version
 ```
+
+To move to a newer release later, run [`lemmego upgrade`](#lemmego-upgrade).
 
 ## Project Scaffolding
 
@@ -291,6 +293,47 @@ lemmego g form UserForm -f templ    # Templ flavor
 Form field types: text, textarea, integer, decimal, boolean, radio, checkbox, dropdown, date, time, datetime, file.
 
 ## Maintenance
+
+### `lemmego upgrade`
+
+Replaces the `lemmego` binary you ran with a released one — the latest, or the
+version you name. `lemmego update` does the same.
+
+```shell
+lemmego upgrade                    # the latest release
+lemmego upgrade --version v0.3.9   # a specific release; 0.3.9 works too
+lemmego upgrade --force            # reinstall the version you already have
+```
+
+If you already have the version you asked for, it says so and changes
+nothing, unless you pass `--force`. Older releases can be installed the same
+way, so `--version` is also how you roll back.
+
+Before anything is replaced, the download is checked against the `.md5`
+checksum published with the release, and the new binary is run once with
+`--version`. A binary that fails either check — a corrupted download, or one
+built for another platform — is discarded and the one you have stays in
+place. A release with no published checksum is refused. On macOS and Linux
+the swap is a single rename, so an interrupted upgrade cannot leave you
+without a working `lemmego`.
+
+`lemmego upgrade` replaces the CLI only. Each project pins the framework in its
+own `go.mod`; update that with `go get lemmego.org@<version>`.
+
+If the directory holding the binary isn't writable by you, such as
+`/usr/local/bin`, the command stops and says so. Run it with the permissions
+that directory needs:
+
+```shell
+sudo lemmego upgrade
+```
+
+If `lemmego upgrade` is an unknown command, re-run the installer once to get a
+CLI that has it:
+
+```shell
+curl -fsSL https://get.lemmego.org | sh
+```
 
 ### `lemmego cache-clean`
 

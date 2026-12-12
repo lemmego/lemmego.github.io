@@ -3,7 +3,7 @@ title: Multi-tenancy
 type: docs
 prev: docs/rbac/
 next: docs/ratelimit/
-weight: 108
+weight: 109
 sidebar:
   open: true
 ---
@@ -33,6 +33,7 @@ go get lemmego.org/tenancy
 | `tenancy/rls` | PostgreSQL row-level security |
 | `tenancy/customdomain` | DNS checks and lifecycle helpers for customer-owned domains |
 | `tenancy/customdomain/cloudflare` | Cloudflare for SaaS hostname registration |
+| `tenancy/customdomain/traefik` | Traefik routes for customer-owned domains at your origin |
 
 It needs the [ORM](/docs/orm/) and, for row-level security, PostgreSQL.
 
@@ -82,6 +83,55 @@ the principal that lookup produced. Nothing is bound in between.
 what a session is. `SkipPrefixes` are paths that never need a tenant — built
 assets, health checks — and skipping them avoids a transaction per request for
 something that reads no rows.
+
+### Subdomains you serve yourself
+
+Your application's domain is split into **surfaces** — the faces a request
+can arrive on. With an app domain of `example.com`:
+
+| Host | Surface |
+|---|---|
+| `example.com` | `hostname.SurfaceMarketing` |
+| `sys.example.com` | `hostname.SurfacePlatform` |
+| `app.example.com` | `hostname.SurfaceConsole` |
+| `acme.example.com` | `hostname.SurfaceTenant`, tenant `acme` |
+
+Any other label is read as a tenant's slug. So if you also run a page of your
+own on a subdomain — an affiliate programme at `affiliates.example.com`, a
+status page — list its label in `Named`. Otherwise it is looked up as a tenant
+called `affiliates` and answers 404:
+
+```go
+import (
+    "lemmego.org/tenancy"
+    "lemmego.org/tenancy/hostname"
+)
+
+cfg := tenancy.Config{
+    Hostnames: hostname.Config{
+        AppDomain: "example.com",
+        Named:     []string{"affiliates", "status"},
+    },
+}
+```
+
+A named label resolves to `hostname.SurfaceNamed`, no tenant is looked up for
+it, and nobody can register it as a tenant slug. In a handler, ask which named
+subdomain the request arrived on with `provider.NamedSurface`:
+
+```go
+func Home(c app.Context) error {
+    label, ok := provider.NamedSurface(c.RequestContext())
+    if !ok || label != "affiliates" {
+        return c.NotFound()
+    }
+    return c.Text([]byte("Welcome, affiliates"))
+}
+```
+
+It returns `false` on every other surface. To keep a whole group of routes on
+named subdomains, put `provider.AssertSurface(hostname.SurfaceNamed)` in front
+of them; a request from any other surface gets a 404.
 
 ### Verified customer domains
 
@@ -161,6 +211,72 @@ CNAME at your fallback origin. Mark the hostname verified only when `Ready`
 returns true; your `HostResolver` should then return that tenant only for
 verified, active records. The API token needs SSL and Certificates edit
 permission for the zone.
+
+### Route customer domains through Traefik
+
+An edge such as Cloudflare for SaaS terminates TLS, then forwards the
+request to your server with the customer's hostname still on it. If your
+server sits behind [Traefik](https://doc.traefik.io/traefik/), Traefik needs a
+router for that hostname, or the request matches nothing and fails.
+
+`tenancy/customdomain/traefik` writes those routers for you as files in the
+directory Traefik's file provider watches — one file per hostname:
+
+```go
+import "lemmego.org/tenancy/customdomain/traefik"
+
+routes, err := traefik.New(traefik.Config{
+    Dir:        "/etc/traefik/dynamic",
+    ServiceURL: "http://app:8080",
+})
+if err != nil {
+    return err // Dir or ServiceURL is empty
+}
+
+// When a domain is verified:
+if err := routes.Write("portal.customer.example"); err != nil {
+    return err
+}
+
+// When it is removed:
+if err := routes.Remove("portal.customer.example"); err != nil {
+    return err
+}
+```
+
+`Write` creates `custom-portal-customer-example.yml`, holding a router with
+the rule ``Host(`portal.customer.example`)`` and a service that sends the
+request to `ServiceURL`. The file is written under a temporary name and
+renamed into place, so Traefik never reads half of one.
+
+| Option | Default |
+|---|---|
+| `Dir` | required — the directory Traefik's file provider watches |
+| `ServiceURL` | required — where the requests go |
+| `EntryPoints` | `websecure` |
+| `CertResolver` | empty, which writes `tls: {}` so the entry point's own certificate setup applies |
+
+Your process needs write access to `Dir`; it is created if it doesn't exist.
+
+#### Keeping the directory in step
+
+A missed `Write` or `Remove` — a crash between saving the domain and writing
+its file — leaves the directory out of step with your database. Call
+`Reconcile` on a timer with the hostnames that are verified right now:
+
+```go
+written, removed, err := routes.Reconcile(verifiedHosts)
+```
+
+It writes a file for each hostname that lacks one and removes every other
+`custom-*.yml` file, including any it cannot read a hostname from. Use
+`Exists(host)` to check one hostname, and `List()` to see every hostname
+routed along with the names of files it could not read.
+
+Hostnames are lowercased, and anything that is not a valid hostname is
+refused with an error rather than written, so nothing a customer types can
+escape the directory or alter the rule. `Remove` of a hostname with no file
+succeeds.
 
 ## Read the current tenant
 

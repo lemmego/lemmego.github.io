@@ -91,6 +91,14 @@ to write that code — `internal/plugins/mail.go` picks the transport from
 Any other value stops the application at boot, so a typo cannot quietly log
 every password reset in production instead of sending it.
 
+To send through [Brevo](#http-api-drivers)'s API, add a case to the `switch`
+in `mailTransport` in that file — the variable name is yours to choose:
+
+```go
+case "brevo":
+    return brevo.New(brevo.Config{APIKey: config.MustEnv("BREVO_API_KEY", "")})
+```
+
 ## Sending and queueing
 
 ```go
@@ -304,6 +312,7 @@ travels and nothing else:
 
 ```go
 import (
+    "lemmego.org/mail/brevo"
     "lemmego.org/mail/mailgun"
     "lemmego.org/mail/postmark"
     "lemmego.org/mail/resend"
@@ -312,19 +321,20 @@ import (
 mailgun.New(mailgun.Config{Domain: "mg.example.com", APIKey: key})
 postmark.New(postmark.Config{ServerToken: token, MessageStream: "outbound"})
 resend.New(resend.Config{APIKey: key})
+brevo.New(brevo.Config{APIKey: key})
 ```
 
 For Mailgun's EU region, set `Endpoint: "https://api.eu.mailgun.net"`.
 
-| | Mailgun | Postmark | Resend |
-|---|---|---|---|
-| Sends | the same MIME message SMTP would send | JSON fields | JSON fields |
-| Message-ID | kept | sent as a header | sent as a header and as the `Idempotency-Key`, so a retry after a lost reply is not a duplicate |
-| A Bcc-only message | addressed to `undisclosed-recipients:;` | addressed to the sender, which Postmark requires | addressed to the sender, which Resend requires |
-| `OnSent` receives | Mailgun's id, for its logs | Postmark's `MessageID`, which its webhooks name | Resend's id, which its webhooks name |
+| | Mailgun | Postmark | Resend | Brevo |
+|---|---|---|---|---|
+| Sends | the same MIME message SMTP would send | JSON fields | JSON fields | JSON fields |
+| Message-ID | kept | sent as a header | sent as a header and as the `Idempotency-Key`, so a retry after a lost reply is not a duplicate | sent as a header |
+| A Bcc-only message | addressed to `undisclosed-recipients:;` | addressed to the sender, which Postmark requires | addressed to the sender, which Resend requires | addressed to the sender |
+| `OnSent` receives | Mailgun's id, for its logs | Postmark's `MessageID`, which its webhooks name | Resend's id, which its webhooks name | Brevo's `messageId`, which its webhooks name |
 
-Postmark and Resend webhooks name their own id rather than your Message-ID, so
-use `OnSent` to store it if you handle bounces:
+Postmark, Resend and Brevo webhooks name their own id rather than your
+Message-ID, so use `OnSent` to store it if you handle bounces:
 
 ```go
 postmark.Config{
@@ -341,6 +351,25 @@ endpoint with `mail/smtp`.
 
 A refusal is a `*mail.APIError` carrying the provider, the HTTP status, and
 the provider's own code and message.
+
+### Brevo tags
+
+Brevo groups messages in its statistics and webhooks by **tag**. Set them in
+the `X-Mailin-Tag` header, comma separated — the header Brevo's SMTP relay
+reads, so the same mailable tags its messages whether you send through
+Brevo's relay with `mail/smtp` or through its API with `mail/brevo`:
+
+```go
+return &mail.Message{
+    To:      []mail.Address{{Email: w.User.Email}},
+    Subject: "Welcome to Example",
+    HTML:    html,
+    Headers: map[string]string{brevo.TagHeader: "welcome, onboarding"},
+}, nil
+```
+
+The API transport turns the header into Brevo's `tags` field and does not send
+the header itself. `brevo.TagHeader` is the string `"X-Mailin-Tag"`.
 
 ## Failures and retries
 

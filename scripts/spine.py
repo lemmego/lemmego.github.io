@@ -102,6 +102,7 @@ ORDER: list[tuple[str, list[str]]] = [
         "security/authentication.md",
         "security/current-user.md",
         "security/csrf.md",
+        "security/signed-urls.md",
         "security/encryption.md",
         "session.md",
         "authz/_index.md",
@@ -126,6 +127,10 @@ ORDER: list[tuple[str, list[str]]] = [
         "seo/_index.md",
         "payments/_index.md",
         "ai/_index.md",
+    "ai/providers.md", "ai/generating-text.md", "ai/tools.md", "ai/agents.md",
+    "ai/conversations.md", "ai/subagents-and-skills.md", "ai/mcp-tools.md",
+    "ai/file-tools.md", "ai/retrieval.md", "ai/media.md", "ai/reliability.md",
+    "ai/background-jobs.md",
         "localization/_index.md",
     ]),
     ("OAuth2 server", [
@@ -137,6 +142,7 @@ ORDER: list[tuple[str, list[str]]] = [
         "oauth2/protecting-routes.md",
         "oauth2/consent-screen.md",
         "oauth2/tokens-and-keys.md",
+        "oauth2/third-party-apis.md",
     ]),
     ("Tooling and shipping", [
         "cli/_index.md",

@@ -48,7 +48,9 @@ HTTP middleware uses the standard library's own shape,
 returns one wrapping it. That is deliberate: any middleware you already have
 for `net/http`, or find in somebody else's library, works here unchanged.
 
-These run first, before any routing happens.
+These run first, before any routing happens. If one needs to know which route
+ends up serving the request, it can ask the router to tell it — see
+[Finding the matched route](/docs/http/routing#finding-the-matched-route-from-http-middleware).
 
 ### Built-in HTTP Middleware
 

@@ -57,6 +57,45 @@ Paddle returns HTTP 200 for an invalid signature after recording a warning,
 because Paddle retries non-2xx responses; storage failures still return 500 so
 Paddle can retry them.
 
+### Reading the Paddle catalogue
+
+Your pricing page needs the product's name and its prices. Rather than copy
+them into your code, where they will drift from what Paddle charges, read
+them from Paddle with `Product` and `ProductPrices`:
+
+```go
+product, err := gateway.Product(ctx, "pro_01h...")
+if err != nil {
+    return err
+}
+prices, err := gateway.ProductPrices(ctx, product.ID)
+if err != nil {
+    return err
+}
+for _, price := range prices {
+    if price.Status != "active" {
+        continue
+    }
+    money := pay.Money{Amount: price.Amount, Currency: price.Currency}
+    fmt.Printf("%s: %d %s per %s\n", price.Name, money.Major(), price.Currency, price.Interval)
+}
+```
+
+`ProductPrices` follows Paddle's pagination for you and returns every price
+Paddle lists for the product. Check `Status` if you only want the ones a
+customer can buy.
+
+Each `CatalogPrice` gives you:
+
+- `Amount` in the currency's smallest unit, as an integer — see
+  [Money](#money) before you display it.
+- `Currency` in lowercase, such as `usd`.
+- `Interval` — `month`, `year` and so on, or empty for a one-time price.
+
+An empty product id is refused before any request is sent, and a failed
+request to Paddle is returned as an error. Both calls go to Paddle every time, so cache
+the result if a busy page renders it.
+
 ## Three rules to build on
 
 The expensive mistakes in billing are not in the API calls — they are in what

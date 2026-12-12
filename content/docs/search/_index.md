@@ -292,6 +292,61 @@ database, lands in another system's storage, and comes back to anyone who can
 reach that system, so a document carrying a password hash because the struct
 had one is a disclosure with no request behind it.
 
+### Re-syncing an index from code
+
+Sometimes a write never reaches the engine — the engine was down for a
+minute, or a row was changed by hand in the database. To catch those, run a
+full import on a schedule. You list what can be imported on the provider, as
+`search.Importable` values that walk a table in batches:
+
+```go
+// bootstrap/providers.go — after the database connector
+&searchprovider.Provider{
+    Importables: []search.Importable{repos.Posts(db), repos.People(db)},
+},
+```
+
+`lemmego run search:import` walks them from the command line. To do the same
+from your own code — a scheduled job, say — resolve the provider from the
+container and call `Import`:
+
+```go
+import (
+    "context"
+    "log/slog"
+
+    "lemmego.org/app"
+    searchprovider "lemmego.org/search/provider"
+)
+
+func resyncSearch(ctx context.Context, a app.App) error {
+    p := app.Get[*searchprovider.Provider](a)
+
+    count, err := p.Import(ctx, "") // "" imports every index
+    if err != nil {
+        return err
+    }
+    slog.Info("search re-synced", "documents", count)
+    return nil
+}
+```
+
+Pass an index name, such as `"posts"`, to import only that one. `Import`
+walks every batch to the end, then waits until the engine reports the new
+documents searchable, and returns how many documents it wrote. Progress goes
+to the log at debug level.
+
+What can go wrong:
+
+- **The Postgres engine has no index to import into.** It searches your rows
+  where they already are, so `Import` returns an error wrapping
+  `search.ErrUnsupported`.
+- **An index name that no `Importable` declares** is an error, and nothing is
+  imported. With no `Importables` listed at all, `Import("")` writes nothing
+  and returns 0.
+- **A failure part-way through** returns the count written so far together
+  with the error. The documents already written stay in the index.
+
 ## Limitations
 
 No synonyms, no spelling correction, no faceting and no aggregations.

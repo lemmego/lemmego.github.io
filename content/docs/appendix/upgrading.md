@@ -3,7 +3,7 @@ title: Upgrade notes
 type: docs
 prev: docs/appendix/
 next: docs/appendix/faq
-weight: 162
+weight: 172
 sidebar:
   open: true
 ---
@@ -16,10 +16,131 @@ it the rest of the time.
 Before v0.3.0, framework packages were versioned independently; the older
 entries below retain those historical version numbers. From v0.3.0 onward,
 they share one Go module and one version tag. Upgrade with
-`go get lemmego.org/<package>@v0.3.5`; Go compiles only the packages your
+`go get lemmego.org/<package>@v0.3.9`; Go compiles only the packages your
 application imports.
 
 ## Additive changes
+
+### Framework v0.3.9 — Inertia DevTools and `app.ObserveRoute`
+
+The server side of the [Inertia DevTools](https://inertiajs.com/docs/devtools)
+browser extension is built in. It records every request in development and is
+off in production; `INERTIA_DEVTOOLS_ENABLED` or
+`inertia.Provider{DevTools: inertia.DevToolsOptions{...}}` overrides that. The
+extension needs `@inertiajs/*` 3.6 or newer in your frontend. See
+[Inertia](/docs/frontend/inertia/).
+
+`app.ObserveRoute` lets HTTP middleware learn which route served a request. See
+[Routing](/docs/http/routing/).
+
+Check two things when you upgrade:
+
+- **Add `INERTIA_DEVTOOLS_ENABLED=` to your `.env.example`** if you want it
+  listed beside the other Inertia settings, as new projects have it. Empty
+  keeps the default.
+- **bun moves to v1.3, whose `Limit` and `Offset` take `int64`.** If your own
+  code calls `SelectQuery.Limit` or `Offset` with an `int` variable, convert it
+  with `int64(n)`. The framework's own bun adapter already does.
+
+New CLI scaffolds pin the framework at v0.3.9:
+
+```sh
+go get lemmego.org@v0.3.9
+```
+
+### Framework v0.3.8 — `lemmego upgrade`
+
+`lemmego upgrade` replaces the CLI with the latest release, or with the one you
+name with `--version`; `lemmego update` is an alias. See [CLI](/docs/cli/).
+
+If your CLI reports `upgrade` as an unknown command, re-run the installer once
+to get a CLI that has it:
+
+```sh
+curl -fsSL https://get.lemmego.org | sh
+```
+
+New CLI scaffolds pin the framework at v0.3.8:
+
+```sh
+go get lemmego.org@v0.3.8
+```
+
+### Framework v0.3.7 — `viteReactRefresh`, country locales, Traefik routes and file sizes
+
+This release adds:
+
+- `{{ viteReactRefresh }}` for the React refresh preamble — see
+  [Vite](/docs/frontend/vite/);
+- `Provider.CountryLocales` and `provider.Remember` in i18n — see
+  [Localization](/docs/localization/);
+- the `X-CSRF-TOKEN` header and `middleware.CSRFToken` — see
+  [CSRF protection](/docs/security/csrf/);
+- `useBroadcastState` in the broadcast clients — see
+  [Broadcasting](/docs/broadcast/);
+- `app.FileSize` and `Size` on every fsys driver — see
+  [Filesystem](/docs/filesystem/);
+- `lemmego run tasker:run` — see [Queue](/docs/queue/);
+- `Provider.Import` for search — see [Search](/docs/search/);
+- Traefik routes for custom domains in `tenancy/customdomain/traefik` — see
+  [Multi-tenancy](/docs/tenancy/);
+- Paddle catalogue reads with `Gateway.Product` and `ProductPrices` — see
+  [Payments](/docs/payments/);
+- the serving function in `app.RouteInfo.Handler`, which the MCP server's
+  `list-routes` now shows.
+
+It also changes some behaviour:
+
+- `orm.In` and `orm.NotIn` given one slice, such as `orm.In("id", ids)`, spread
+  it into one placeholder per element. A `[]byte` stays one value.
+- A `GET`, a `HEAD` or a request with a zero length binds from its query
+  string, whatever its `Content-Type` says.
+- A broadcast connection that names no channel gets `400` instead of `500`.
+
+Check one thing when you upgrade:
+
+- **Replace the hard-coded React refresh block in `root.html`.** A React
+  project generated earlier imports `http://localhost:5173/@react-refresh`
+  inside an `{{if eq .env "development"}}` block, which breaks whenever Vite
+  runs on another port. Replace that whole block with `{{ viteReactRefresh }}`,
+  placed before `{{ viteTags ... }}`.
+
+New CLI scaffolds pin the framework at v0.3.7:
+
+```sh
+go get lemmego.org@v0.3.7
+```
+
+### Framework v0.3.6 — third-party OAuth, signed URLs, login redirect and Brevo
+
+This release adds:
+
+- `lemmego.org/oauth2/client`, for calling a third-party API on a user's
+  behalf — see [Calling third-party APIs](/docs/oauth2/third-party-apis/);
+- `lemmego.org/signedurl`, for links that expire and can't be altered — see
+  [Signed URLs](/docs/security/signed-urls/);
+- `auth.Opts.LoginRoute` and `auth.Intended`, which send a signed-out browser to
+  your login page and back — see [Authentication](/docs/security/authentication/);
+- named subdomains with `hostname.Config.Named` — see
+  [Multi-tenancy](/docs/tenancy/);
+- `lemmego.org/mail/brevo`, a Brevo transport — see [Mail](/docs/mail/).
+
+Jobs in `queue.Provider.Schedule` now have their kinds registered for you in
+every process, workers included, so you no longer need to pass them to
+`queue.RegisterJob`. A kind you register yourself keeps your factory.
+
+Check one thing when you upgrade:
+
+- **A scheduled job must be a non-nil pointer to a struct.** Anything else in
+  `queue.Provider.Schedule` now stops startup with an error, because a worker
+  could never decode it. Schedule `&MyJob{}` rather than `MyJob{}`.
+
+An empty `LoginRoute` keeps protected routes answering `401`. New CLI scaffolds
+pin the framework at v0.3.6:
+
+```sh
+go get lemmego.org@v0.3.6
+```
 
 ### Framework v0.3.5 — CORS middleware
 
