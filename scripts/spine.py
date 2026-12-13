@@ -52,6 +52,7 @@ ORDER: list[tuple[str, list[str]]] = [
         "http/response-handling.md",
         "http/error-handling.md",
         "http/context.md",
+        "http/api-docs.md",
     ]),
     ("Frontend", [
         "frontend/_index.md",
