@@ -3,7 +3,7 @@ title: Lemmego
 layout: home
 toc: false
 
-headline: The Go framework that ships batteries included
+headline: The full-stack Go web framework
 subtitle: >-
   Routing, an ORM, migrations, auth, queues, mail, realtime and a frontend —
   wired together, type-safe, and yours to replace one piece at a time.
