@@ -107,6 +107,7 @@ ORDER: list[tuple[str, list[str]]] = [
         "security/encryption.md",
         "security/webhooks.md",
         "security/audit-log.md",
+        "security/api-keys.md",
         "session.md",
         "authz/_index.md",
         "rbac/_index.md",
