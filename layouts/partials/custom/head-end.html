@@ -15,13 +15,44 @@
     const previous = carousel.querySelector('[data-code-prev]');
     const next = carousel.querySelector('[data-code-next]');
     const toggle = carousel.querySelector('[data-code-toggle]');
+    const title = document.querySelector('[data-carousel-title]');
+    const description = document.querySelector('[data-carousel-description]');
+    const link = document.querySelector('[data-carousel-link]');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let active = 0;
     let playing = !reducedMotion;
     let timer;
-    const show = (index) => {
-      active = (index + slides.length) % slides.length;
-      slides.forEach((slide, i) => { slide.hidden = i !== active; });
+    let transitionTimer;
+    const show = (index, direction = 1) => {
+      const nextIndex = (index + slides.length) % slides.length;
+      if (nextIndex === active) return;
+      const outgoing = slides[active];
+      const incoming = slides[nextIndex];
+      outgoing.classList.remove('is-active', 'slide-from-left', 'slide-from-right');
+      outgoing.classList.add(direction > 0 ? 'slide-to-left' : 'slide-to-right');
+      outgoing.setAttribute('aria-hidden', 'true');
+      incoming.hidden = false;
+      incoming.classList.remove('slide-to-left', 'slide-to-right');
+      incoming.classList.add(direction > 0 ? 'slide-from-right' : 'slide-from-left');
+      incoming.setAttribute('aria-hidden', 'false');
+      window.clearTimeout(transitionTimer);
+      requestAnimationFrame(() => {
+        incoming.classList.add('is-active');
+        incoming.classList.remove('slide-from-left', 'slide-from-right');
+      });
+      transitionTimer = window.setTimeout(() => {
+        outgoing.hidden = true;
+        outgoing.classList.remove('slide-to-left', 'slide-to-right');
+      }, reducedMotion ? 0 : 420);
+      active = nextIndex;
+      title.textContent = incoming.dataset.title;
+      description.textContent = incoming.dataset.description;
+      link.href = incoming.dataset.link;
+      link.firstChild.textContent = incoming.dataset.linkLabel + ' ';
+      slides.forEach((slide, i) => {
+        const counter = slide.querySelector('[data-slide-index]');
+        if (counter) counter.textContent = `${String(i + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+      });
     };
     const stop = () => { window.clearInterval(timer); timer = undefined; };
     const start = () => {
@@ -34,14 +65,20 @@
       toggle.setAttribute('aria-pressed', String(playing));
       start();
     };
-    previous.addEventListener('click', () => { show(active - 1); start(); });
-    next.addEventListener('click', () => { show(active + 1); start(); });
+    previous.addEventListener('click', () => { show(active - 1, -1); start(); });
+    next.addEventListener('click', () => { show(active + 1, 1); start(); });
     toggle.addEventListener('click', () => { playing = !playing; syncToggle(); });
     carousel.addEventListener('focusin', stop);
     carousel.addEventListener('focusout', (event) => {
       if (!carousel.contains(event.relatedTarget)) start();
     });
     document.addEventListener('visibilitychange', start);
+    slides.forEach((slide, i) => {
+      slide.classList.toggle('is-active', i === 0);
+      slide.setAttribute('aria-hidden', String(i !== 0));
+      const counter = slide.querySelector('[data-slide-index]');
+      if (counter) counter.textContent = `${String(i + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+    });
     show(0);
     syncToggle();
   });

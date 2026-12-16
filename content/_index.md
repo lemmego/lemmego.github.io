@@ -3,7 +3,7 @@ title: Lemmego
 layout: home
 toc: false
 
-headline: The full-stack Go framework for shipping web apps.
+headline: The full-stack Go framework for shipping web apps faster.
 subtitle: >-
   Start with a working Go application, then build with routing, data, auth,
   background jobs, and frontend integrations that fit your stack.
@@ -31,13 +31,13 @@ actions:
   </div>
   <div class="home-terminal" aria-label="Lemmego project setup">
     <div class="terminal-bar"><span></span><span></span><span></span><b>new project</b></div>
-    <pre><code><i>$</i> lemmego new storefront
-<span class="terminal-dim">✓</span> Project created
-<span class="terminal-dim">✓</span> Dependencies installed
-<span class="terminal-dim">✓</span> Ready to run
-<i>$</i> cd storefront
-<i>$</i> lemmego dev
-<span class="terminal-live">Listening at http://localhost:1490</span></code></pre>
+    <pre><code><span class="terminal-line"><i>$</i> lemmego new storefront</span>
+<span class="terminal-line"><b>✓</b> Project created</span>
+<span class="terminal-line"><b>✓</b> Dependencies installed</span>
+<span class="terminal-line"><b>✓</b> Ready to run</span>
+<span class="terminal-line"><i>$</i> cd storefront</span>
+<span class="terminal-line"><i>$</i> lemmego dev</span>
+<span class="terminal-line terminal-live">Listening at http://localhost:1490</span></code></pre>
   </div>
 </section>
 
@@ -57,14 +57,14 @@ actions:
 <section class="home-code" aria-labelledby="code-title">
   <div class="home-code-copy">
     <p class="home-eyebrow">Go stays in control</p>
-    <h2 id="code-title">Handlers read like Go.</h2>
-    <p>One request context carries inputs and responses. Return an error and let the framework map it to the right response.</p>
-    <a class="home-text-link" href="/docs/http/request-handling">Read about request handling <span aria-hidden="true">↗</span></a>
+    <h2 id="code-title" data-carousel-title>Define routes.</h2>
+    <p data-carousel-description>Map each request to a Go handler, then group middleware where it belongs.</p>
+    <a class="home-text-link" data-carousel-link href="/docs/http/routing">Read about routing <span aria-hidden="true">↗</span></a>
   </div>
   <div class="code-carousel" data-code-carousel role="region" aria-roledescription="carousel" aria-label="A Lemmego app, step by step">
     <div class="code-slides" aria-live="off">
-      <section class="code-slide" data-code-slide aria-roledescription="slide" aria-label="Step 1 of 4: Define routes">
-        <div class="code-slide-meta"><span>01 / 04</span><strong>Define routes</strong></div>
+      <section class="code-slide" data-code-slide data-title="Define routes." data-description="Map each request to a Go handler, then group middleware where it belongs." data-link="/docs/http/routing" data-link-label="Read about routing" aria-roledescription="slide" aria-label="Step 1: Define routes">
+        <div class="code-slide-meta"><span data-slide-index>01</span><strong>Define routes</strong></div>
         <pre class="code-window"><code><span class="code-comment">// internal/routes/web.go</span>
 <span class="code-keyword">func</span> WebRoutes(a app.App) {
     r := a.Router()
@@ -72,8 +72,8 @@ actions:
     r.Post(<span class="code-string">"/articles"</span>, handlers.ArticleStore)
 }</code></pre>
       </section>
-      <section class="code-slide" data-code-slide aria-roledescription="slide" aria-label="Step 2 of 4: Validate input" hidden>
-        <div class="code-slide-meta"><span>02 / 04</span><strong>Validate input</strong></div>
+      <section class="code-slide" data-code-slide data-title="Validate typed input." data-description="Bind JSON or form data into Go types and keep validation rules next to the input." data-link="/docs/http/request-handling" data-link-label="Read about request inputs" aria-roledescription="slide" aria-label="Step 2: Validate input" hidden>
+        <div class="code-slide-meta"><span data-slide-index>02</span><strong>Validate input</strong></div>
         <pre class="code-window"><code><span class="code-comment">// internal/inputs/article.go</span>
 <span class="code-keyword">type</span> CreateArticleInput <span class="code-keyword">struct</span> {
     Title <span class="code-keyword">string</span> <span class="code-string">`json:"title" form:"title"`</span>
@@ -84,8 +84,8 @@ actions:
     <span class="code-keyword">return</span> v.Validate()
 }</code></pre>
       </section>
-      <section class="code-slide" data-code-slide aria-roledescription="slide" aria-label="Step 3 of 4: Query typed data" hidden>
-        <div class="code-slide-meta"><span>03 / 04</span><strong>Query typed data</strong></div>
+      <section class="code-slide" data-code-slide data-title="Query typed data." data-description="Build queries against concrete Go models and get typed results back from the ORM." data-link="/docs/orm/queries" data-link-label="Read about ORM queries" aria-roledescription="slide" aria-label="Step 3: Query typed data" hidden>
+        <div class="code-slide-meta"><span data-slide-index>03</span><strong>Query typed data</strong></div>
         <pre class="code-window"><code><span class="code-comment">// returns []Article</span>
 articles, err := db.Model[models.Article]().
     Where(orm.Eq(<span class="code-string">"status"</span>, <span class="code-string">"published"</span>)).
@@ -96,8 +96,8 @@ articles, err := db.Model[models.Article]().
     <span class="code-keyword">return</span> err
 }</code></pre>
       </section>
-      <section class="code-slide" data-code-slide aria-roledescription="slide" aria-label="Step 4 of 4: Dispatch background work" hidden>
-        <div class="code-slide-meta"><span>04 / 04</span><strong>Dispatch background work</strong></div>
+      <section class="code-slide" data-code-slide data-title="Run work in the background." data-description="Dispatch typed jobs from a handler and let workers process them outside the request." data-link="/docs/queue" data-link-label="Read about queued jobs" aria-roledescription="slide" aria-label="Step 4: Dispatch background work" hidden>
+        <div class="code-slide-meta"><span data-slide-index>04</span><strong>Dispatch background work</strong></div>
         <pre class="code-window"><code>err := queue.Dispatch(c.RequestContext(), &amp;jobs.SendEmail{
     Email: user.Email,
     UserID: user.ID,
@@ -106,6 +106,43 @@ articles, err := db.Model[models.Article]().
     <span class="code-keyword">return</span> err
 }
 <span class="code-keyword">return</span> c.JSON(app.M{<span class="code-string">"queued"</span>: <span class="code-literal">true</span>})</code></pre>
+      </section>
+      <section class="code-slide" data-code-slide data-title="Protect routes with auth." data-description="Use the same handler shape for authentication and authorization middleware." data-link="/docs/security/authentication" data-link-label="Read about authentication" aria-roledescription="slide" aria-label="Step 5: Protect routes" hidden>
+        <div class="code-slide-meta"><span data-slide-index>05</span><strong>Protect routes</strong></div>
+        <pre class="code-window"><code><span class="code-keyword">func</span> AdminOnly(c app.Context) <span class="code-keyword">error</span> {
+    user, ok := auth.UserAs[*models.User](c)
+    <span class="code-keyword">if</span> !ok || !user.IsStaff {
+        <span class="code-keyword">return</span> c.Forbidden(errors.New(<span class="code-string">"staff only"</span>))
+    }
+    <span class="code-keyword">return</span> c.Next()
+}</code></pre>
+      </section>
+      <section class="code-slide" data-code-slide data-title="Evolve the database." data-description="Describe a schema once and generate the dialect-specific migration SQL." data-link="/docs/migrations" data-link-label="Read about migrations" aria-roledescription="slide" aria-label="Step 6: Create migrations" hidden>
+        <div class="code-slide-meta"><span data-slide-index>06</span><strong>Create migrations</strong></div>
+        <pre class="code-window"><code>schema := migration.Create(<span class="code-string">"articles"</span>, <span class="code-keyword">func</span>(t *migration.Table) {
+    t.BigIncrements(<span class="code-string">"id"</span>).Primary()
+    t.String(<span class="code-string">"title"</span>, <span class="code-literal">255</span>)
+    t.Text(<span class="code-string">"body"</span>).Default(<span class="code-string">""</span>)
+    t.TimestampTz(<span class="code-string">"created_at"</span>, <span class="code-literal">0</span>).Default(migration.Expr(<span class="code-string">"now()"</span>))
+}).Build()</code></pre>
+      </section>
+      <section class="code-slide" data-code-slide data-title="Choose your frontend." data-description="Render server-driven React or Vue pages with Inertia, or build views with Templ and Go templates." data-link="/docs/frontend/" data-link-label="Compare frontend options" aria-roledescription="slide" aria-label="Step 7: Choose a frontend" hidden>
+        <div class="code-slide-meta"><span data-slide-index>07</span><strong>Choose a frontend</strong></div>
+        <pre class="code-window"><code><span class="code-comment">// Server-driven page response</span>
+inertia.Render(c, <span class="code-string">"Articles/Index"</span>, app.M{
+    <span class="code-string">"articles"</span>: articles,
+})
+
+<span class="code-comment">// Or render a typed Templ component</span>
+<span class="code-keyword">return</span> c.Render(views.Articles(articles))</code></pre>
+      </section>
+      <section class="code-slide" data-code-slide data-title="Send across channels." data-description="Deliver one notification through the channels your application has configured." data-link="/docs/notifications" data-link-label="Read about notifications" aria-roledescription="slide" aria-label="Step 8: Send notifications" hidden>
+        <div class="code-slide-meta"><span data-slide-index>08</span><strong>Send notifications</strong></div>
+        <pre class="code-window"><code><span class="code-comment">// One notification, configured delivery channels</span>
+notification := notify.New(<span class="code-string">"invoice.paid"</span>)
+notification.To(user).
+    Via(notify.Mail, notify.Database).
+    Send(c.RequestContext())</code></pre>
       </section>
     </div>
     <div class="code-carousel-controls">
