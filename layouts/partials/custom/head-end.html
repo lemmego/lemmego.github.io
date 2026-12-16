@@ -6,3 +6,44 @@
   gtag('js', new Date());
   gtag('config', 'G-72RK5SNWLC');
 </script>
+{{ if .IsHome }}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const carousel = document.querySelector('[data-code-carousel]');
+    if (!carousel) return;
+    const slides = [...carousel.querySelectorAll('[data-code-slide]')];
+    const previous = carousel.querySelector('[data-code-prev]');
+    const next = carousel.querySelector('[data-code-next]');
+    const toggle = carousel.querySelector('[data-code-toggle]');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let active = 0;
+    let playing = !reducedMotion;
+    let timer;
+    const show = (index) => {
+      active = (index + slides.length) % slides.length;
+      slides.forEach((slide, i) => { slide.hidden = i !== active; });
+    };
+    const stop = () => { window.clearInterval(timer); timer = undefined; };
+    const start = () => {
+      stop();
+      if (!playing || document.hidden) return;
+      timer = window.setInterval(() => show(active + 1), 6500);
+    };
+    const syncToggle = () => {
+      toggle.textContent = playing ? 'Pause examples' : 'Play examples';
+      toggle.setAttribute('aria-pressed', String(playing));
+      start();
+    };
+    previous.addEventListener('click', () => { show(active - 1); start(); });
+    next.addEventListener('click', () => { show(active + 1); start(); });
+    toggle.addEventListener('click', () => { playing = !playing; syncToggle(); });
+    carousel.addEventListener('focusin', stop);
+    carousel.addEventListener('focusout', (event) => {
+      if (!carousel.contains(event.relatedTarget)) start();
+    });
+    document.addEventListener('visibilitychange', start);
+    show(0);
+    syncToggle();
+  });
+</script>
+{{ end }}

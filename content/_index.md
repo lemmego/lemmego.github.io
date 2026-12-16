@@ -35,7 +35,6 @@ actions:
 <span class="terminal-dim">✓</span> Project created
 <span class="terminal-dim">✓</span> Dependencies installed
 <span class="terminal-dim">✓</span> Ready to run
-
 <i>$</i> cd storefront
 <i>$</i> lemmego dev
 <span class="terminal-live">Listening at http://localhost:1490</span></code></pre>
@@ -62,19 +61,59 @@ actions:
     <p>One request context carries inputs and responses. Return an error and let the framework map it to the right response.</p>
     <a class="home-text-link" href="/docs/http/request-handling">Read about request handling <span aria-hidden="true">↗</span></a>
   </div>
-  <pre class="code-window"><code><span class="code-comment">// internal/handlers/article.go</span>
-<span class="code-keyword">func</span> Store(c app.Context) <span class="code-keyword">error</span> {
-    input, err := c.Inputs().Validate[
-        inputs.CreateArticleInput]()
-    <span class="code-keyword">if</span> err != <span class="code-literal">nil</span> {
-        <span class="code-keyword">return</span> err
-    }
-
-    article := models.Article{Title: input.Title}
-    <span class="code-keyword">return</span> c.JSON(app.M{
-        <span class="code-string">"article"</span>: article,
-    })
+  <div class="code-carousel" data-code-carousel role="region" aria-roledescription="carousel" aria-label="A Lemmego app, step by step">
+    <div class="code-slides" aria-live="off">
+      <section class="code-slide" data-code-slide aria-roledescription="slide" aria-label="Step 1 of 4: Define routes">
+        <div class="code-slide-meta"><span>01 / 04</span><strong>Define routes</strong></div>
+        <pre class="code-window"><code><span class="code-comment">// internal/routes/web.go</span>
+<span class="code-keyword">func</span> WebRoutes(a app.App) {
+    r := a.Router()
+    r.Get(<span class="code-string">"/articles"</span>, handlers.ArticleIndex)
+    r.Post(<span class="code-string">"/articles"</span>, handlers.ArticleStore)
 }</code></pre>
+      </section>
+      <section class="code-slide" data-code-slide aria-roledescription="slide" aria-label="Step 2 of 4: Validate input" hidden>
+        <div class="code-slide-meta"><span>02 / 04</span><strong>Validate input</strong></div>
+        <pre class="code-window"><code><span class="code-comment">// internal/inputs/article.go</span>
+<span class="code-keyword">type</span> CreateArticleInput <span class="code-keyword">struct</span> {
+    Title <span class="code-keyword">string</span> <span class="code-string">`json:"title" form:"title"`</span>
+}
+<span class="code-keyword">func</span> (i *CreateArticleInput) Validate(c app.Context) <span class="code-keyword">error</span> {
+    v := c.Validator()
+    v.Field(<span class="code-string">"title"</span>, i.Title).Required().Max(<span class="code-literal">255</span>)
+    <span class="code-keyword">return</span> v.Validate()
+}</code></pre>
+      </section>
+      <section class="code-slide" data-code-slide aria-roledescription="slide" aria-label="Step 3 of 4: Query typed data" hidden>
+        <div class="code-slide-meta"><span>03 / 04</span><strong>Query typed data</strong></div>
+        <pre class="code-window"><code><span class="code-comment">// returns []Article</span>
+articles, err := db.Model[models.Article]().
+    Where(orm.Eq(<span class="code-string">"status"</span>, <span class="code-string">"published"</span>)).
+    OrderBy(orm.Desc(<span class="code-string">"created_at"</span>)).
+    Limit(<span class="code-literal">20</span>).
+    All(ctx)
+<span class="code-keyword">if</span> err != <span class="code-literal">nil</span> {
+    <span class="code-keyword">return</span> err
+}</code></pre>
+      </section>
+      <section class="code-slide" data-code-slide aria-roledescription="slide" aria-label="Step 4 of 4: Dispatch background work" hidden>
+        <div class="code-slide-meta"><span>04 / 04</span><strong>Dispatch background work</strong></div>
+        <pre class="code-window"><code>err := queue.Dispatch(c.RequestContext(), &amp;jobs.SendEmail{
+    Email: user.Email,
+    UserID: user.ID,
+})
+<span class="code-keyword">if</span> err != <span class="code-literal">nil</span> {
+    <span class="code-keyword">return</span> err
+}
+<span class="code-keyword">return</span> c.JSON(app.M{<span class="code-string">"queued"</span>: <span class="code-literal">true</span>})</code></pre>
+      </section>
+    </div>
+    <div class="code-carousel-controls">
+      <button type="button" data-code-prev aria-label="Show previous code example">←</button>
+      <button type="button" data-code-next aria-label="Show next code example">→</button>
+      <button type="button" data-code-toggle aria-pressed="true">Pause examples</button>
+    </div>
+  </div>
 </section>
 
 <section class="home-modules" aria-labelledby="modules-title">
