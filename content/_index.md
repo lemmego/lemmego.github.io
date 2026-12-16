@@ -132,14 +132,13 @@ members, err := db.Model[models.Member]().
 inertia.Render(c, <span class="code-string">"Articles/Index"</span>, app.M{
     <span class="code-string">"articles"</span>: articles,
 })
-
 <span class="code-comment">// Or render a typed Templ component</span>
 <span class="code-keyword">return</span> c.Render(views.Articles(articles))</code></pre>
       </section>
       <section class="code-slide" data-code-slide data-title="Send across channels." data-description="Deliver one notification through the channels your application has configured." data-link="/docs/notifications" data-link-label="Read about notifications" aria-roledescription="slide" aria-label="Step 8: Send notifications" hidden>
         <div class="code-slide-meta"><span data-slide-index>08</span><strong>Send notifications</strong></div>
         <pre class="code-window"><code><span class="code-comment">// One notification, configured delivery channels</span>
-notification := notify.New(<span class="code-string">"invoice.paid"</span>)
+notification := notify.New(<span class="code-string">&quot;invoice.paid&quot;</span>)
 notification.To(user)
 notification.Via(notify.Mail, notify.Database)
 err := notification.Send(c.RequestContext())</code></pre>
