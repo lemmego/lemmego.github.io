@@ -465,7 +465,7 @@ body:has(.home-story) .hero h1 {
   color: var(--home-text);
   font-size: clamp(2.8rem, 4.7vw, 4.5rem);
   line-height: .99;
-  letter-spacing: -.025em;
+  letter-spacing: -.012em;
   text-wrap: balance;
 }
 body:has(.home-story) .hero p { color: #625f63; max-width: 41rem; font-size: clamp(1.05rem, 1.6vw, 1.25rem); }
@@ -521,7 +521,9 @@ body:has(.home-story) .btn-outline:hover { background: #21191a0a; }
 .home-story h3 { color: #242226; font-size: 1rem; margin: 2.8rem 0 .7rem; letter-spacing: -.015em; }
 .capability-card p, .module-groups p { color: var(--home-muted); font-size: .9rem; line-height: 1.65; margin: 0; }
 .home-code { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(2rem, 7vw, 7rem); align-items: center; padding: clamp(4rem, 9vw, 7rem) 0; border-top: 1px solid var(--home-line); }
-.home-code-copy h2 { border: 0 !important; box-shadow: none !important; padding-bottom: 0 !important; }
+.home-code-copy h2,
+.home-code-copy h2::after { border: 0 !important; box-shadow: none !important; background-image: none !important; padding-bottom: 0 !important; }
+.home-code-copy h2::after { display: none !important; content: none !important; }
 .home-text-link { display: inline-flex; gap: .55rem; color: #ff8490; font-weight: 600; margin-top: 1.25rem; text-decoration: none; }
 .home-text-link:hover { color: #ffc0c5; }
 .code-window { margin: 0; padding: clamp(1.25rem, 3vw, 2.2rem); color: #29262a; font-size: clamp(.72rem, 1vw, .88rem); line-height: 1.9; text-align: left; }
@@ -529,14 +531,15 @@ body:has(.home-story) .btn-outline:hover { background: #21191a0a; }
 .code-comment { color: #8b8d98; }.code-keyword { color: #ff8490; }.code-literal { color: #d2a7ff; }.code-string { color: #b8d993; }
 .code-carousel { min-width: 0; }
 .code-slide[hidden] { display: none !important; }
-.code-slides { display: grid; overflow: hidden; }
-.code-slide { grid-area: 1 / 1; min-width: 0; opacity: 0; transform: translateX(1.25rem); transition: opacity .38s ease, transform .38s ease; }
+.code-slides { display: grid; height: 27rem; overflow: hidden; align-items: center; }
+.code-slide { grid-area: 1 / 1; min-width: 0; height: 100%; display: flex; flex-direction: column; opacity: 0; transform: translateX(1.25rem); transition: opacity .38s ease, transform .38s ease; }
 .code-slide.is-active { opacity: 1; transform: translateX(0); }
 .code-slide.slide-to-left { opacity: 0; transform: translateX(-1.25rem); }
 .code-slide.slide-to-right { opacity: 0; transform: translateX(1.25rem); }
 .code-slide.slide-from-left { transform: translateX(-1.25rem); }
 .code-slide.slide-from-right { transform: translateX(1.25rem); }
 .code-slide-meta { display: flex; align-items: baseline; gap: 1rem; margin: 0 0 .8rem; color: var(--home-muted); font-size: .8rem; }
+.code-slide .code-window { height: calc(100% - 2rem); width: 100%; box-sizing: border-box; display: flex; align-items: center; overflow: auto; }
 .code-slide-meta span { color: #d9283d; font: 600 .75rem ui-monospace, monospace; }
 .code-slide-meta strong { color: var(--home-text); font-weight: 600; }
 .code-carousel-controls { display: flex; justify-content: flex-end; align-items: center; gap: .55rem; margin-top: .8rem; }
@@ -557,6 +560,7 @@ body:has(.home-story) .content { margin: 0; }
 body:has(.home-story) footer { border-top-color: var(--home-line); }
 body:has(.home-story) .hextra-footer { min-height: 0; }
 body:has(.home-story) .hextra-footer > div { padding-top: .4rem !important; padding-bottom: .4rem !important; }
+body:has(.home-story) .hextra-footer .hextra-max-footer-width { padding-block: .25rem !important; }
 
 /* The landing page follows Hextra's .dark mode class; light is the default. */
 .dark body:has(.home-story) {
@@ -608,6 +612,7 @@ body:has(.home-story) .hextra-footer > div { padding-top: .4rem !important; padd
   .home-story h3 { margin-top: 1.25rem; }
   .module-groups { grid-template-columns: repeat(2, 1fr); gap: 0 1rem; }
   .home-close { padding: 3rem 1rem; }
+  .code-slides { height: 23rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   body:has(.home-story) .hero-content { animation: home-arrive .65s ease-out both; }
