@@ -520,7 +520,7 @@ body:has(.home-story) .btn-outline:hover { background: #21191a0a; }
 .capability-index { color: #ff6675; font: 600 .8rem ui-monospace, monospace; }
 .home-story h3 { color: #242226; font-size: 1rem; margin: 2.8rem 0 .7rem; letter-spacing: -.015em; }
 .capability-card p, .module-groups p { color: var(--home-muted); font-size: .9rem; line-height: 1.65; margin: 0; }
-.home-code { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(2rem, 7vw, 7rem); align-items: center; padding: clamp(4rem, 9vw, 7rem) 0; border-top: 1px solid var(--home-line); }
+.home-code { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(2rem, 7vw, 7rem); align-items: center; padding: clamp(4rem, 9vw, 7rem) 0; border-top: 1px solid var(--home-line); }
 .home-code-copy h2,
 .home-code-copy h2::after { border: 0 !important; box-shadow: none !important; background-image: none !important; padding-bottom: 0 !important; }
 .home-code-copy h2::after { display: none !important; content: none !important; }
@@ -529,17 +529,17 @@ body:has(.home-story) .btn-outline:hover { background: #21191a0a; }
 .code-window { margin: 0; padding: clamp(1.25rem, 3vw, 2.2rem); color: #29262a; font-size: clamp(.72rem, 1vw, .88rem); line-height: 1.9; text-align: left; }
 .code-window code { display: block; width: 100%; min-width: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
 .code-comment { color: #8b8d98; }.code-keyword { color: #ff8490; }.code-literal { color: #d2a7ff; }.code-string { color: #b8d993; }
-.code-carousel { min-width: 0; }
+.code-carousel { width: 100%; min-width: 0; max-width: 100%; }
 .code-slide[hidden] { display: none !important; }
-.code-slides { display: grid; height: 27rem; overflow: hidden; align-items: center; }
-.code-slide { grid-area: 1 / 1; min-width: 0; height: 100%; display: flex; flex-direction: column; opacity: 0; transform: translateX(1.25rem); transition: opacity .38s ease, transform .38s ease; }
+.code-slides { display: grid; grid-template-rows: minmax(0, 1fr); width: 100%; min-width: 0; height: 27rem; overflow: hidden; align-items: center; }
+.code-slide { grid-area: 1 / 1; width: 100%; min-width: 0; min-height: 0; height: 100%; display: flex; flex-direction: column; opacity: 0; transform: translateX(1.25rem); transition: opacity .38s ease, transform .38s ease; }
 .code-slide.is-active { opacity: 1; transform: translateX(0); }
 .code-slide.slide-to-left { opacity: 0; transform: translateX(-1.25rem); }
 .code-slide.slide-to-right { opacity: 0; transform: translateX(1.25rem); }
 .code-slide.slide-from-left { transform: translateX(-1.25rem); }
 .code-slide.slide-from-right { transform: translateX(1.25rem); }
 .code-slide-meta { display: flex; align-items: baseline; gap: 1rem; margin: 0 0 .8rem; color: var(--home-muted); font-size: .8rem; }
-.code-slide .code-window { height: calc(100% - 2rem); width: 100%; box-sizing: border-box; display: flex; align-items: center; overflow: auto; }
+.code-slide .code-window { flex: 1 1 0; min-width: 0; min-height: 0; height: auto; width: 100%; max-width: 100%; box-sizing: border-box; display: flex; align-items: center; overflow: auto; }
 .code-slide-meta span { color: #d9283d; font: 600 .75rem ui-monospace, monospace; }
 .code-slide-meta strong { color: var(--home-text); font-weight: 600; }
 .code-carousel-controls { display: flex; justify-content: flex-end; align-items: center; gap: .55rem; margin-top: .8rem; }
@@ -596,7 +596,7 @@ body:has(.home-story) .hextra-footer .hextra-max-footer-width { padding-block: .
 .dark .home-close { background: radial-gradient(ellipse at 50% 100%,rgba(237,51,69,.15),transparent 68%),#15161a; }
 
 @media (max-width: 800px) {
-  .home-intro, .home-code { grid-template-columns: 1fr; gap: 2.5rem; }
+  .home-intro, .home-code { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
   .capability-grid { grid-template-columns: repeat(2, 1fr); }
   .capability-card:nth-child(2) { border-right: 0; }
   .capability-card:nth-child(-n+2) { border-bottom: 1px solid var(--home-line); }
