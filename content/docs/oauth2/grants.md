@@ -29,7 +29,12 @@ GET /oauth/authorize
 ```
 
 A signed-out visitor is redirected to `login_route` with a `redirect`
-parameter, and lands back here afterwards.
+parameter, and with the page remembered under `auth.IntendedKey`, so a login
+handler that ends with `auth.Intended` lands them back here afterwards.
+
+A request with no `scope` asks for the client's registered scopes, or for
+`default_scopes` when those are configured — which a server whose clients
+never send a scope needs, or they receive nothing.
 
 Only `S256` is accepted. RFC 7636 also defines `plain`, and makes it the
 default when `code_challenge_method` is omitted — so an omitted method is
@@ -41,9 +46,14 @@ They see [the consent screen](/docs/oauth2/consent-screen) and approve or
 refuse. Either way they are redirected back:
 
 ```text
-https://app.example.com/callback?code=<code>&state=xyz
-https://app.example.com/callback?error=access_denied&state=xyz
+https://app.example.com/callback?code=<code>&state=xyz&iss=https%3A%2F%2Fauth.example.com
+https://app.example.com/callback?error=access_denied&state=xyz&iss=https%3A%2F%2Fauth.example.com
 ```
+
+`iss` is RFC 9207's authorization server issuer identifier, the same value as
+`issuer` in the discovery document. A client that talks to several
+authorization servers checks it before sending the code anywhere, which is
+what stops a mix-up attack.
 
 {{< callout type="info" >}}
 Errors discovered *before* `redirect_uri` is validated — an unknown
@@ -134,7 +144,10 @@ should use `Principal.IsClientCredentials()` rather than comparing claims.
 
 ## Device authorization
 
-For a CLI, a TV app, or anything without a browser.
+For a CLI, a TV app, or anything without a browser. An application with no
+such clients can set `device_flow` to `false` (`DisableDeviceFlow` in Go),
+which unmounts the device endpoints and drops them from the discovery
+document.
 
 ### 1. The device asks for a code
 
@@ -197,15 +210,54 @@ Not an HTTP grant — there is no client to authenticate and no redirect to
 follow. Issue one from your own settings page:
 
 ```go
-response, token, err := server.CreatePersonalAccessToken(
-    ctx, userID, "CI deploy key", oauth2.ParseScopes("deploy:write"),
-)
+response, token, err := server.IssuePersonalAccessToken(ctx, oauth2.PersonalAccessTokenRequest{
+    UserID:   userID,
+    Name:     "Claude Desktop",
+    Scopes:   oauth2.ParseScopes("mcp"),
+    TTL:      90 * 24 * time.Hour,             // zero is ttl.personal_token
+    Resource: "https://acme.example.com/mcp",  // empty is the default audience
+})
 // response.AccessToken is shown to the user once
 // token.ID is the jti, which is what revokes it later
 ```
 
-Default lifetime is a year, and no refresh token is issued. The name is stored
-on the row so a user can recognise which token to revoke.
+Tokens are issued against the client whose id is
+`oauth2.PersonalAccessClientID` (`personal-access-client`), which
+`oauth:client --personal` creates; without it, issuing fails. `TTL` may
+shorten the configured lifetime (a year by default) but never extend it. A
+`Resource` goes through the same resolver as the authorize flow, under the
+issuer on `ctx`, so the token's `aud` is that resource and only
+`ProtectWith` with that `Audience` (or `VerifyFor`) accepts it. No refresh
+token is issued. `CreatePersonalAccessToken(ctx, userID, name, scopes)` is the
+same with the defaults.
+
+The name is stored on the row so a user can recognise which token to revoke:
+
+```go
+tokens, err := server.PersonalAccessTokens(ctx, userID)     // live ones, newest first
+err = server.RevokePersonalAccessToken(ctx, userID, tokenID) // ErrNotFound if not theirs
+```
+
+## Connected applications
+
+`Authorizations` lists the applications a user has granted access that still
+hold a live access or refresh token — one entry per client, with the union of
+the scopes, the audience, and when the grant started and runs out. Personal
+access tokens are not included.
+
+```go
+grants, err := server.Authorizations(ctx, userID)
+for _, g := range grants {
+    fmt.Println(g.Client.Name, g.Scopes, g.Audience, g.ExpiresAt)
+}
+
+err = server.RevokeAuthorization(ctx, userID, clientID)
+```
+
+`RevokeAuthorization` revokes every access **and refresh** token the user
+granted that client, so it cannot refresh its way back in; other users'
+grants to it are untouched. Under an `IssuerResolver`, grants from every host
+are listed; filter on `Audience` or `Client.Issuer` to show one host's.
 
 ## Next steps
 

@@ -116,6 +116,55 @@ answers the same question with one fewer table and one fewer way to end up
 inconsistent. That is why the schema has five tables where Passport has six.
 {{< /callout >}}
 
+## Dynamic registration
+
+Some clients cannot be registered ahead of time, because nobody knows they
+are coming: an AI assistant connecting to an MCP server is the usual one.
+RFC 7591 lets such a client register itself. Turn it on with
+`Registration.Enabled`:
+
+```go
+cfg := oauth2.DefaultConfig()
+cfg.Registration = oauth2.RegistrationConfig{
+    Enabled: true,
+    Limit:   20,        // per client IP …
+    Window:  time.Hour, // … in this window
+}
+```
+
+That mounts `POST {route_prefix}/register` and advertises it as the
+`registration_endpoint` in the discovery document. A client posts its metadata
+as JSON and receives a client id:
+
+```bash
+curl -X POST https://auth.example.com/oauth/register \
+  -H 'Content-Type: application/json' \
+  -d '{"redirect_uris":["http://127.0.0.1/callback"],"client_name":"My CLI"}'
+```
+
+The endpoint is unauthenticated, so what it accepts is narrow:
+
+- **Public clients only** (`token_endpoint_auth_method` `none`, using PKCE),
+  unless `AllowConfidential` is set.
+- **The authorization code and refresh grants only.** Client credentials and
+  the device grant stay with clients you register yourself.
+- **Redirect URIs pass the same checks as any other** — https, or http on a
+  loopback address — and at most `MaxRedirectURIs` (5) of them.
+- **Scopes from your configured set**, never the wildcard.
+- **`client_name` is cleaned** of control and formatting characters and cut
+  to 100 characters. `logo_uri`, `client_uri`, `tos_uri` and
+  `software_statement` are ignored and never stored: anything shown to a user
+  as a link or an image is a phishing kit when anyone can set it.
+
+Registrations are rate limited per client IP. Behind a proxy that address is
+the proxy's, so set `Provider.ClientIP` to read the forwarded one you trust.
+
+A registered client is marked `Dynamic` and bound to the issuer it registered
+under, so with [one issuer per host](/docs/oauth2/configuration#one-issuer-per-host)
+a client registered on one host is unknown on every other. `Server.Prune` —
+which `oauth:purge` calls — deletes a dynamic client that is older than
+`UnusedClientTTL` (24 hours) and holds no code or token.
+
 ## First-party clients
 
 ```bash
@@ -149,11 +198,24 @@ Registration itself refuses a URI carrying a fragment, one with userinfo, a
 relative URI, and plaintext `http` to anything but a loopback address.
 
 {{< callout type="warning" >}}
-`http://localhost:1234/callback` is **not** treated as loopback.
+By default `http://localhost:1234/callback` is **not** treated as loopback.
 `localhost` resolves through the resolver and can be pointed elsewhere by a
 hosts file or a DNS answer; `127.0.0.1` and `[::1]` cannot. RFC 8252 §8.3 says
 to use the literal addresses.
 {{< /callout >}}
+
+Plenty of native and command-line clients register `http://localhost`
+regardless — MCP clients among them. A server that has to accept them sets
+`LoopbackLocalhost`:
+
+```go
+cfg.LoopbackLocalhost = true // or loopback_localhost in the configuration
+```
+
+`http://localhost` is then accepted at registration and matched on any port
+at authorization, exactly like `127.0.0.1`. The name must be `localhost`
+itself: `http://localhost.evil.test`, `http://localhost@evil.test` and
+`https://localhost.evil.test` get none of the loopback allowances.
 
 ## Limiting a client's scopes
 

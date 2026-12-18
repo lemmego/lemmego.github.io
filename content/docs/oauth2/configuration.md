@@ -20,6 +20,29 @@ environment variable rather than by editing Go.
 | `issuer` | `OAUTH_ISSUER` | `APP_URL` | The `iss` claim of every token. |
 | `login_route` | `OAUTH_LOGIN_ROUTE` | `/login` | Where a signed-out visitor to the consent screen is sent. |
 
+### One issuer per host
+
+An application serving several hosts as separate authorization servers sets
+`Provider.Issuer` rather than `issuer`. It names the issuer for each request,
+or refuses the host:
+
+```go
+&oauth2.Provider{
+    Issuer: func(r *http.Request) (string, bool) {
+        tenant, ok := tenants.ByHost(r.Host)
+        if !ok {
+            return "", false
+        }
+        return "https://" + tenant.Host, true
+    },
+}
+```
+
+Tokens issued on a host carry its issuer, `Protect` accepts only tokens whose
+issuer is the host's own, and the discovery document names that host's
+endpoints. On a host the resolver refuses, every OAuth2 endpoint — the consent
+screen included — answers 404.
+
 ## Keys
 
 | Key | Variable | Default |
@@ -94,6 +117,18 @@ and revokes their own clients. It lists only their own, so it needs no
 administrator role. Turn it off if the application registers clients another
 way or shows them in its own interface.
 
+### `loopback_localhost` — default `false`
+
+Accepts `http://localhost` redirect URIs as loopback ones, on any port. Off,
+only `127.0.0.1` and `[::1]` are — see
+[Redirect URIs](/docs/oauth2/clients#redirect-uris) for why, and when to turn
+it on.
+
+### `device_flow` — default `true`
+
+`false` unmounts `{route_prefix}/device/code` and `{route_prefix}/device` and
+drops the device grant from the discovery document.
+
 ### `skip_consent_for_first_party` — default `true`
 
 A client marked `--first-party` is one your own application owns, so there is
@@ -126,6 +161,16 @@ server.TokensCan(map[string]string{
 The description is what a user reads on the consent screen, so write it as a
 sentence addressed to them.
 
+### Default scopes
+
+```go
+"default_scopes": "orders:read profile", // or cfg.DefaultScopes in Go
+```
+
+What an authorization request asks for when it names no scope. Without it,
+such a request gets the client's registered scopes, or none. A client limited
+to particular scopes gets only the defaults it is allowed.
+
 ### The wildcard
 
 `*` grants every registered scope, and **only a first-party client may request
@@ -145,6 +190,23 @@ Credentials are never allowed on these endpoints: a browser-based client here
 is a public client using PKCE, not one authenticating with a cookie.
 `/oauth/introspect` gets no CORS at all, because RFC 7662 restricts it to
 confidential clients and a browser is not one.
+
+## Dynamic client registration
+
+Off by default. Set in Go, on `Config.Registration`, or under a
+`registration` key in the published configuration:
+
+| Key | Default | |
+|---|---|---|
+| `registration.enabled` | `false` | Mounts `{route_prefix}/register` and advertises it. |
+| `registration.limit` | `20` | Registrations per client IP in each window. |
+| `registration.window` | `1h` | |
+| `registration.max_redirect_uris` | `5` | |
+| `registration.unused_client_ttl` | `24h` | How long a registered client that was never used survives a purge. |
+| `registration.allow_confidential` | `false` | Lets a registrant ask for a client secret. |
+
+[Clients](/docs/oauth2/clients#dynamic-registration) explains what the
+endpoint accepts and why.
 
 ## Housekeeping
 
