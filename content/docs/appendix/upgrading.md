@@ -40,6 +40,13 @@ application imports.
 - **A revoked refresh token says it was revoked.** Refreshing after
   `RevokeAuthorization` answers `invalid_grant` with `this refresh token has
   been revoked`; only a spent token presented again keeps the reuse message.
+- **`reuse_grace_period` works.** It was read but never consulted, so every
+  second presentation of a refresh token revoked its family whatever it was
+  set to. Now a spent token presented again within the period, if it is the
+  immediate predecessor of the live one, gets a new pair and the family keeps
+  one live refresh token. At the default `0s` nothing changes.
+- **`revocation: cached` behaves like `always`.** That was already true; the
+  documentation now says so.
 
 **Action for an existing oauth2 database:** add the column **before**
 deploying, because every read of the access token table now selects it and a
