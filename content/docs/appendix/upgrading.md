@@ -167,6 +167,13 @@ are groups. Code that read a per-group count through `Count` should select it
 instead — `SelectExpr(orm.Expr("COUNT(*) AS total"))` with `As[R]()` — and a
 test that pinned the old number changes.
 
+**`Sum`, `Min` and `Max` of a grouped query cover every group it keeps.** They
+returned the first group's value. `Avg` of a grouped query now returns an
+error: the average of the groups' averages is not the average of their rows,
+so select `AVG(…)` per group through `SelectExpr` and `As`, or divide a `Sum`
+by a `Count`. **`Sum` and `Avg` of a `Distinct` query count each distinct
+value once**; they counted every row.
+
 ### Framework v0.6.0 — a smaller `App`, and `c.Validate` is generic
 
 **`PopulateRoutes` moved from `app.App` to `app.AppEngine`.** Building the
