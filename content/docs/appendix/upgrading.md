@@ -682,6 +682,14 @@ your tests read `.env`; see [Testing](/docs/testing#password-hashing-is-cheap-in
 
 ## Additive changes
 
+### Framework next release — upserting a batch
+
+- **`UpsertBatch(ctx, entities, conflict, assignments)`** upserts many rows
+  in one statement, and **`orm.Inserted(column)`** names the incoming row's
+  value in each database's spelling — on MySQL through a row alias rather
+  than the deprecated `VALUES()`. It works in `UpsertExpr` too. See
+  [Upserts](/docs/orm/writes#upserts).
+
 ### Framework next release — copying rows with a query
 
 - **`orm.InsertSelect(ctx, target, columns, source, conflict...)`** inserts the

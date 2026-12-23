@@ -114,6 +114,18 @@ The three databases spell this differently and the dialect hides it: `ON CONFLIC
 
 An upsert does not write a generated key back: the statement may update an existing row rather than insert one, so there is no new key to report.
 
+To upsert many rows at once — a day's page views, say — use `UpsertBatch`. `orm.Inserted("views")` stands for the value the incoming row brought:
+
+```go
+_, err := db.Model[PageView]().UpsertBatch(ctx, views, []string{"day", "page"},
+    map[string]orm.SQLExpr{
+        "views":      orm.Inserted("views"),
+        "updated_at": orm.Expr("?", time.Now().UTC()),
+    })
+```
+
+Each database names the incoming row differently — `EXCLUDED.views` on PostgreSQL and SQLite, a row alias on MySQL, `VALUES(views)` on MariaDB — and `Inserted` writes the right one for yours. If two rows in one batch have the same conflict values, the last one is kept and the others dropped before the statement is sent, since PostgreSQL refuses to change one row twice in a statement. With no assignments, a row that already exists is left as it is.
+
 ## Soft deletes
 
 A model is soft-deletable when it has a nullable timestamp named `DeletedAt`, or any nullable timestamp tagged `orm:"softDelete"`:
