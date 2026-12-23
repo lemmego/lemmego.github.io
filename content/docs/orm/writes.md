@@ -57,6 +57,14 @@ _, err := db.Model[Session]().
 deleted, err := db.Model[Session]().Where(orm.Lt("expires_at", now)).DeleteInBatches(ctx, 5000)
 ```
 
+A value given as `orm.Expr` is written into the `SET` as SQL, with its own bound arguments, so an atomic increment needs no read first:
+
+```go
+_, err := db.Model[Article]().
+    Where(orm.Eq("id", id)).
+    UpdateAll(ctx, map[string]any{"views": orm.Expr("views + ?", 1)})
+```
+
 MySQL and MariaDB take `ORDER BY` and `LIMIT` on an `UPDATE` or `DELETE` themselves. PostgreSQL, SQLite and libSQL do not, so there the statement picks its rows by primary key — `WHERE id IN (SELECT id … ORDER BY … LIMIT 5000)` — and a model without a primary key cannot be limited. A join, `GroupBy`, `Having` or `Offset` on a bulk write is refused with an error rather than ignored.
 
 `DeleteInBatches(ctx, size)` repeats `DeleteAll` with `Limit(size)` until a batch deletes fewer than `size` rows, and returns how many it deleted. Every batch is a statement of its own: on the connection each one commits as it goes, so no single statement holds locks on the whole set, and it stops between batches when `ctx` is cancelled. A soft-deletable model is soft-deleted, a batch at a time.
