@@ -163,6 +163,15 @@ page.HasPrev()
 
 `Total` counts the whole result set, ignoring any limit or offset already on the query. Aggregates drop `ORDER BY`, which is meaningless for a count and which PostgreSQL rejects outright.
 
+`Count`, and with it `Total`, counts the rows the query returns, so a grouped or distinct query is counted by its groups or distinct rows:
+
+```go
+authors, err := db.Model[Post]().GroupBy("user_id").Count(ctx)           // users who have posted
+posters, err := db.Model[Post]().Select("user_id").Distinct().Count(ctx) // the same, by DISTINCT
+```
+
+Both are counted as a derived table, `SELECT COUNT(*) FROM (SELECT … GROUP BY …)`, on every database.
+
 ## Scopes
 
 A scope names a filter so it can be reused and composed:
