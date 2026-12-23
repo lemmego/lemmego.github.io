@@ -91,6 +91,21 @@ db.Model[User]().Where(
 .Where(orm.RawPredicate(`"score" > (SELECT AVG(score) FROM "users")`))
 ```
 
+### Column names and expressions
+
+Wherever the builder takes a string — the column of a predicate, `Select`, `GroupBy`, `Asc` and `Desc`, `Pluck`, `Sum` and the other aggregates, and the keys of `UpdateAll` — that string must be a column name: `email`, or `users.email`. It is quoted, never pasted into the SQL, so a sort column taken from a request cannot change the statement. Anything else returns an error matching `orm.ErrInvalidIdentifier`, which names the method to use instead. `Select` also takes a column renamed with `AS`: `Select("users.email AS contact")`.
+
+When you do want an expression, say so:
+
+| For | Use |
+| --- | --- |
+| a condition | `orm.RawPredicate("lower(email) = ?", email)` |
+| a column of the result | `SelectExpr(orm.Expr("lower(email) AS email"))` |
+| a grouping | `GroupByExpr(orm.Expr("date(created_at)"))` |
+| an ordering | `orm.RawOrdering("lower(name) ASC")` |
+| an aggregate over an expression | `SelectExpr(orm.Expr("SUM(price * qty) AS total"))` with `As` |
+| a `Having` on an aggregate | `Having(orm.RawPredicate("COUNT(*) > ?", 5))` |
+
 ### Typed field descriptors
 
 The same query, checked at compile time:

@@ -228,6 +228,34 @@ your own with the old names. A page you build your own response from is
 unaffected. The new `SimplePaginate` returns a `SimplePage` with the same
 keys and `has_more` instead of the totals.
 
+### Framework next release — a column argument must be a column
+
+**The ORM's string arguments are column names, and only column names.** The
+column of a predicate (`orm.Eq`, `orm.Gt`, …, `orm.ColEq` on both sides),
+`Select`, `GroupBy`, `orm.Asc`/`orm.Desc`, `Pluck`, `Sum`, `Avg`, `Min`,
+`Max` and the keys of `UpdateAll` used to be written into the SQL as they
+were whenever they did not look like a column — so `Asc(sort)` with `sort`
+read from a request was an injection. Such a string is now refused with an
+error matching `orm.ErrInvalidIdentifier`. Each place has a way to write an
+expression deliberately:
+
+| Before | Now |
+| --- | --- |
+| `Having(orm.Gt("COUNT(*)", 5))` | `Having(orm.RawPredicate("COUNT(*) > ?", 5))` |
+| `Where(orm.Eq("lower(email)", e))` | `Where(orm.RawPredicate("lower(email) = ?", e))` |
+| `Select("count(*) AS n")` | `SelectExpr(orm.Expr("count(*) AS n"))` |
+| `GroupBy("date(created_at)")` | `GroupByExpr(orm.Expr("date(created_at)"))` |
+| `OrderBy(orm.Desc("lower(name)"))` | `OrderBy(orm.RawOrdering("lower(name) DESC"))` |
+| `Sum[int64](ctx, "price * qty")` | `SelectExpr(orm.Expr("SUM(price * qty) AS total"))` + `As[Row]().First(ctx)` |
+
+`Select("users.email AS contact")` — a column and a name — still works, both
+quoted. GPA's `Having("count(*)", …)` keeps working through the ORM adapter,
+which accepts an aggregate of a column or of `*` there and nothing else.
+
+To find the calls, search for `Having(orm.`, and for the methods above given
+a string with a parenthesis, a space or an operator in it. A test suite that
+runs those queries reports each one, by name, the first time it runs.
+
 ### Framework v0.6.0 — a smaller `App`, and `c.Validate` is generic
 
 **`PopulateRoutes` moved from `app.App` to `app.AppEngine`.** Building the
