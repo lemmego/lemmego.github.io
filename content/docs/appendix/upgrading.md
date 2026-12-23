@@ -217,6 +217,17 @@ Nothing else here needs action:
   `migrate up` still runs every migration not yet applied, whatever its place
   in the order.
 
+### Framework next release — `orm.Page` encodes with snake_case keys
+
+**`orm.Page` has JSON tags.** Encoded as JSON it was
+`{"Items":…,"Page":…,"PerPage":…,"Total":…,"TotalPages":…}`, the Go field
+names; it is now `{"items":…,"page":…,"per_page":…,"total":…,"total_pages":…}`.
+A handler that returns a `Page` as it is — `c.JSON(page)` — answers the new
+keys, so update the client that reads them, or copy the fields into a map of
+your own with the old names. A page you build your own response from is
+unaffected. The new `SimplePaginate` returns a `SimplePage` with the same
+keys and `has_more` instead of the totals.
+
 ### Framework v0.6.0 — a smaller `App`, and `c.Validate` is generic
 
 **`PopulateRoutes` moved from `app.App` to `app.AppEngine`.** Building the

@@ -230,6 +230,20 @@ page.HasPrev()
 
 `Total` counts the whole result set, ignoring any limit or offset already on the query. Aggregates drop `ORDER BY`, which is meaningless for a count and which PostgreSQL rejects outright.
 
+On a large table, counting every row can take longer than fetching the page. If your page only needs "previous" and "next" links, use `SimplePaginate`, which skips the count:
+
+```go
+page, err := db.Model[Post]().OrderBy(orm.Desc("created_at")).SimplePaginate(ctx, 2, 20)
+
+page.Items     // []Post
+page.HasNext() // there is at least one more row
+page.HasPrev()
+```
+
+It asks for one row more than the page holds, so it knows whether another page follows without counting.
+
+Both pages encode as JSON with snake_case keys, ready to return from a handler: `items`, `page`, `per_page`, then `total` and `total_pages` for `Paginate` or `has_more` for `SimplePaginate`.
+
 `Count`, and with it `Total`, counts the rows the query returns, so a grouped or distinct query is counted by its groups or distinct rows:
 
 ```go
