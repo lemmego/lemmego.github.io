@@ -756,12 +756,39 @@ your tests read `.env`; see [Testing](/docs/testing#password-hashing-is-cheap-in
   `UpdateAll` does, with the value's type and the model checked at compile
   time. See [Updating with them](/docs/orm/field-descriptors#updating-with-them).
 
+### Framework next release — grouping by an expression
+
+- **`GroupByExpr(orm.Expr(…))`** groups by an expression —
+  `GroupByExpr(orm.Expr("date(created_at)"))` — where `GroupBy` takes column
+  names only. Its arguments are bound like any `orm.Expr`'s. See
+  [Column names and expressions](/docs/orm/queries#column-names-and-expressions).
+
+### Framework next release — pages without a count
+
+- **`SimplePaginate(ctx, page, perPage)`** returns an `orm.SimplePage`: one
+  page and whether another follows, read as `perPage+1` rows with no `COUNT`,
+  for a "previous / next" pager over a table too big to count on every
+  request. It encodes as JSON with `items`, `page`, `per_page` and
+  `has_more`. See [Pagination](/docs/orm/queries#pagination).
+
+### Framework next release — deleting in batches
+
+- **`DeleteInBatches(ctx, size)`** deletes the matching rows `size` at a time,
+  in the query's order, one statement per batch, until a batch comes back
+  short, and returns how many it deleted. Outside a transaction each batch
+  commits as it goes, so no lock is held across the whole delete; it stops
+  between batches when the context is done. A soft-deletable model is
+  soft-deleted, as with `DeleteAll`. See [Bulk writes](/docs/orm/writes#bulk-writes).
+
 ### Framework next release — table aliases
 
 - **`Alias(name)`, `JoinAs[U](alias, on)`, `LeftJoinAs[U]`, `JoinTableAs(table,
   alias, on)` and `LeftJoinTableAs`** name a table in a query, so a table
   can be joined to itself; the tenant and soft-delete filters follow the
   alias. See [Results that change type](/docs/orm/queries#results-that-change-type).
+- `Alias` is for reads: `UpdateAll` and `DeleteAll` return an error on a
+  query that has one. Name the table itself there; a join on a bulk write is
+  still taken.
 
 ### Framework next release — time budgets
 
@@ -769,6 +796,14 @@ your tests read `.env`; see [Testing](/docs/testing#password-hashing-is-cheap-in
   once it has run for `d`, on the server where the database allows it, with
   an error matching `orm.ErrStatementTimeout`. See
   [Time budgets](/docs/orm/queries#time-budgets).
+- **On MySQL a budget on anything but a `SELECT` is refused**, before the
+  statement runs: MySQL's only per-statement limit is the
+  `MAX_EXECUTION_TIME` hint, which it honours on a `SELECT` alone. So a
+  budgeted `UpdateAll`, `UpdateSet`, `DeleteAll` or `DeleteInBatches`, and a
+  budgeted raw query — `db.Raw[T](sql).MaxExecutionTime(d)` — whose SQL does
+  not begin with `SELECT`, a `WITH …` query included, return an error there;
+  give such a statement a context deadline instead. MariaDB, PostgreSQL and
+  SQLite take a budget on any statement.
 
 ### Framework next release — upserting a batch
 
@@ -777,6 +812,10 @@ your tests read `.env`; see [Testing](/docs/testing#password-hashing-is-cheap-in
   value in each database's spelling — on MySQL through a row alias rather
   than the deprecated `VALUES()`. It works in `UpsertExpr` too. See
   [Upserts](/docs/orm/writes#upserts).
+- Unlike `CreateBatch`, `UpsertBatch` does not write generated keys back
+  onto the entities: a row may have been updated rather than inserted, so
+  there is no new key to report. Read the rows back by their conflict
+  columns if you need their ids.
 
 ### Framework next release — copying rows with a query
 
@@ -804,6 +843,10 @@ your tests read `.env`; see [Testing](/docs/testing#password-hashing-is-cheap-in
   [Locking rows](/docs/orm/writes#locking-rows). A locking read outside a
   transaction returns `orm.ErrLockOutsideTransaction`, and SQLite and libSQL
   return `orm.ErrUnsupported`.
+- On PostgreSQL a locking read with a `LeftJoin` must name the tables it
+  locks — `ForUpdateOf("orders")` or `ForShareOf(…)` — because PostgreSQL
+  cannot lock the nullable side of an outer join; a plain `ForUpdate()` there
+  returns an error.
 - **`orm.MariaDB()`** is MySQL's dialect with MariaDB's locking clause, and the
   connector uses it for `DB_DRIVER=mariadb`. Its `Name()` is still `mysql`, so
   nothing that branches on the dialect's name changes.

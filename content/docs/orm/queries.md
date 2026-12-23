@@ -187,7 +187,7 @@ if errors.Is(err, orm.ErrStatementTimeout) {
 }
 ```
 
-The database does the stopping wherever it can. MySQL takes a hint on a `SELECT` — it has none for an `UPDATE` or `DELETE`, so a budget on `UpdateAll` or `DeleteAll` returns an error there. MariaDB stops any statement. PostgreSQL uses `statement_timeout` for the one statement inside a transaction, and outside one the driver cancels the statement on the server when the deadline passes. SQLite is interrupted when the deadline passes.
+The database does the stopping wherever it can. MySQL takes a hint on a `SELECT` — it has none for an `UPDATE` or `DELETE`, so a budget on `UpdateAll` or `DeleteAll`, or on a raw query that does not begin with `SELECT`, returns an error there. MariaDB stops any statement. PostgreSQL uses `statement_timeout` for the one statement inside a transaction, and outside one the driver cancels the statement on the server when the deadline passes. SQLite is interrupted when the deadline passes.
 
 The budget covers every read — `All`, `First`, `Find`, `Pluck`, `Exists`, `Paginate`, `Count` and the other aggregates — and `UpdateAll` and `DeleteAll`. Raw queries take one too: `db.Raw[Row](sql).MaxExecutionTime(d)`.
 
