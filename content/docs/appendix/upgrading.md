@@ -756,6 +756,19 @@ your tests read `.env`; see [Testing](/docs/testing#password-hashing-is-cheap-in
   `UpdateAll` does, with the value's type and the model checked at compile
   time. See [Updating with them](/docs/orm/field-descriptors#updating-with-them).
 
+### Framework next release — `make test` and the SQLite file in a new project
+
+- **A new project's `make test` names `.env.test`.** It told you to export
+  `APPTEST_POSTGRES_DSN`, which nothing reads: a test that needs a database
+  gets it from the server your configuration names — `.env.test` under a
+  test binary, `.env` when there is none — and fails rather than skips when
+  that server is down. In an existing project, delete the
+  `APPTEST_POSTGRES_DSN` lines from the `test` target of your `Makefile`. See
+  [A database per test](/docs/testing#a-database-per-test-on-postgres-or-mysql).
+- **`lemmego new` creates `storage/database.sqlite` for a SQLite project
+  only.** A MySQL, PostgreSQL or libSQL project got an empty one, which
+  nothing reads; delete it if yours has it.
+
 ### Framework next release — grouping by an expression
 
 - **`GroupByExpr(orm.Expr(…))`** groups by an expression —
