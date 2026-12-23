@@ -693,6 +693,13 @@ your tests read `.env`; see [Testing](/docs/testing#password-hashing-is-cheap-in
 
 ## Additive changes
 
+### Framework next release — typed bulk updates
+
+- **`Field.Set(v)` and `Field.SetExpr(e)`** build an `orm.Assignment` from a
+  field descriptor, and **`UpdateSet(ctx, assignments...)`** applies them as
+  `UpdateAll` does, with the value's type and the model checked at compile
+  time. See [Updating with them](/docs/orm/field-descriptors#updating-with-them).
+
 ### Framework next release — table aliases
 
 - **`Alias(name)`, `JoinAs[U](alias, on)`, `LeftJoinAs[U]`, `JoinTableAs(table,
