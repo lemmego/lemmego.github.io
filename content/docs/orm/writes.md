@@ -65,7 +65,18 @@ _, err := db.Model[Article]().
     UpdateAll(ctx, map[string]any{"views": orm.Expr("views + ?", 1)})
 ```
 
-MySQL and MariaDB take `ORDER BY` and `LIMIT` on an `UPDATE` or `DELETE` themselves. PostgreSQL, SQLite and libSQL do not, so there the statement picks its rows by primary key — `WHERE id IN (SELECT id … ORDER BY … LIMIT 5000)` — and a model without a primary key cannot be limited. A join, `GroupBy`, `Having` or `Offset` on a bulk write is refused with an error rather than ignored.
+MySQL and MariaDB take `ORDER BY` and `LIMIT` on an `UPDATE` or `DELETE` themselves. PostgreSQL, SQLite and libSQL do not, so there the statement picks its rows by primary key — `WHERE id IN (SELECT id … ORDER BY … LIMIT 5000)` — and a model without a primary key cannot be limited. A `GroupBy`, `Having` or `Offset` on a bulk write is refused with an error rather than ignored.
+
+A join narrows a bulk write to the rows that match it, and the joined table's columns can be used in the new values:
+
+```go
+_, err := db.Model[Order]().
+    Join[Customer](orm.ColEq("customers.id", "orders.customer_id")).
+    Where(orm.Eq("customers.region", "eu")).
+    UpdateAll(ctx, map[string]any{"currency": orm.Expr("customers.currency")})
+```
+
+Each database spells this differently, and the ORM writes the right form for yours: `UPDATE … JOIN` and `DELETE … FROM … JOIN` on MySQL and MariaDB, `UPDATE … FROM` and `DELETE … USING` on PostgreSQL, and `UPDATE … FROM` with a delete by `rowid` on SQLite. A few combinations cannot be expressed and return an error instead: a `LeftJoin` on PostgreSQL, and in a SQLite update, and `OrderBy` or `Limit` on a joined write in MySQL. Set only the columns of the table you are updating.
 
 `DeleteInBatches(ctx, size)` repeats `DeleteAll` with `Limit(size)` until a batch deletes fewer than `size` rows, and returns how many it deleted. Every batch is a statement of its own: on the connection each one commits as it goes, so no single statement holds locks on the whole set, and it stops between batches when `ctx` is cancelled. A soft-deletable model is soft-deleted, a batch at a time.
 

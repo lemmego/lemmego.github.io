@@ -147,10 +147,16 @@ model with no primary key is now an error. Search for `.Limit(` on a chain
 that ends in `UpdateAll`, `DeleteAll` or `ForceDeleteAll`: if the code relied
 on the limit being ignored, remove it.
 
-**A join, `GroupBy`, `Having` or `Offset` on a bulk write is an error.** They
-were dropped, so a `Join` meant to narrow a `DeleteAll` widened it to every
-row matching the remaining predicates. Filter on the table's own columns
-instead; a joined bulk write is not supported yet.
+**A join on a bulk write narrows it.** It was dropped, so a `Join` meant to
+narrow a `DeleteAll` widened it to every row matching the remaining
+predicates. Each database's joined `UPDATE` and `DELETE` is now written for
+you; a `LeftJoin` on PostgreSQL, and in a SQLite update, and `OrderBy` or
+`Limit` on a joined write in MySQL, return an error. **A `GroupBy`, `Having`
+or `Offset` on a bulk write is an error**; they were dropped too.
+
+**Beside a join, the soft-delete filter names its table** —
+`"orders"."deleted_at" IS NULL` — as the tenant filter already did, so a
+joined table with a `deleted_at` of its own no longer makes it ambiguous.
 
 `DeleteInBatches(ctx, size)` is new: it deletes `size` rows per statement until
 a batch comes back short. See [Bulk writes](/docs/orm/writes#bulk-writes).
