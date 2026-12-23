@@ -93,7 +93,7 @@ db.Model[User]().Where(
 
 ### Column names and expressions
 
-Wherever the builder takes a string — the column of a predicate, `Select`, `GroupBy`, `Asc` and `Desc`, `Pluck`, `Sum` and the other aggregates, and the keys of `UpdateAll` — that string must be a column name: `email`, or `users.email`. It is quoted, never pasted into the SQL, so a sort column taken from a request cannot change the statement. Anything else returns an error matching `orm.ErrInvalidIdentifier`, which names the method to use instead. `Select` also takes a column renamed with `AS`: `Select("users.email AS contact")`.
+Wherever the builder takes a string — the column of a predicate, `Select`, `GroupBy`, `Asc` and `Desc`, `Pluck`, `Sum` and the other aggregates, and the keys of `UpdateAll` — that string must be a column name: `email`, or `users.email`. It is quoted, never pasted into the SQL, so a sort column taken from a request cannot change the statement. Anything else returns an error matching `orm.ErrInvalidIdentifier`, which names the method to use instead. `Select` also takes a column renamed with `AS` — `Select("users.email AS contact")` — and a star: `Select("*")` for every column, or `Select("users.*")` for every column of one table (`"u.*"` for an alias), with the table quoted. The star is `Select`'s alone, and only on its own or after a table name. A read maps every column it gets, so `Select("*")` needs a field for each column the table has.
 
 When you do want an expression, say so:
 
