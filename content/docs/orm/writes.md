@@ -43,6 +43,24 @@ _, err = db.Model[Session]().Where(orm.Lt("expires_at", now)).DeleteAll(ctx)
 
 Both **refuse to run without a predicate**, returning `orm.ErrUnsafeMutation`. An unfiltered `UPDATE` is almost always a mistake, so it has to be an explicit opt-in rather than a silent table rewrite.
 
+Both honour `Limit` and `OrderBy`, so a large clean-up can be taken a piece at a time:
+
+```go
+// The 5,000 oldest sessions, and no more.
+_, err := db.Model[Session]().
+    Where(orm.Lt("expires_at", now)).
+    OrderBy(orm.Asc("id")).
+    Limit(5000).
+    DeleteAll(ctx)
+
+// Every expired session, 5,000 to a statement.
+deleted, err := db.Model[Session]().Where(orm.Lt("expires_at", now)).DeleteInBatches(ctx, 5000)
+```
+
+MySQL and MariaDB take `ORDER BY` and `LIMIT` on an `UPDATE` or `DELETE` themselves. PostgreSQL, SQLite and libSQL do not, so there the statement picks its rows by primary key — `WHERE id IN (SELECT id … ORDER BY … LIMIT 5000)` — and a model without a primary key cannot be limited. A join, `GroupBy`, `Having` or `Offset` on a bulk write is refused with an error rather than ignored.
+
+`DeleteInBatches(ctx, size)` repeats `DeleteAll` with `Limit(size)` until a batch deletes fewer than `size` rows, and returns how many it deleted. Every batch is a statement of its own: on the connection each one commits as it goes, so no single statement holds locks on the whole set, and it stops between batches when `ctx` is cancelled. A soft-deletable model is soft-deleted, a batch at a time.
+
 ## Upserts
 
 ```go

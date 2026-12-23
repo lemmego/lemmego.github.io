@@ -136,6 +136,25 @@ timestamps GORM filled on Postgres hold that machine's wall clock: correct
 them as above, with the application machine's zone. To keep reading MySQL
 in local time with GORM, put `loc=Local` in a `DB_URL` of your own.
 
+### Framework next release — a limit on a bulk write is applied
+
+**`UpdateAll` and `DeleteAll` used to ignore `Limit` and `OrderBy`, and now
+apply them.** `Limit(5000).DeleteAll(ctx)` deleted every matching row; it now
+deletes 5,000, the first in the query's order. MySQL and MariaDB take the
+limit natively. PostgreSQL, SQLite and libSQL select the rows by primary key —
+`WHERE id IN (SELECT id … ORDER BY … LIMIT n)` — so a limited bulk write on a
+model with no primary key is now an error. Search for `.Limit(` on a chain
+that ends in `UpdateAll`, `DeleteAll` or `ForceDeleteAll`: if the code relied
+on the limit being ignored, remove it.
+
+**A join, `GroupBy`, `Having` or `Offset` on a bulk write is an error.** They
+were dropped, so a `Join` meant to narrow a `DeleteAll` widened it to every
+row matching the remaining predicates. Filter on the table's own columns
+instead; a joined bulk write is not supported yet.
+
+`DeleteInBatches(ctx, size)` is new: it deletes `size` rows per statement until
+a batch comes back short. See [Bulk writes](/docs/orm/writes#bulk-writes).
+
 ### Framework v0.6.0 — a smaller `App`, and `c.Validate` is generic
 
 **`PopulateRoutes` moved from `app.App` to `app.AppEngine`.** Building the
