@@ -72,6 +72,17 @@ jobs:
       - name: Check the documentation spine
         run: python3 scripts/spine.py --check
 
+      # A page explains a design on its own terms, not by naming another
+      # framework. The word is spelt in two pieces so that this file does not
+      # contain it; the check covers every tracked file, by content and name.
+      - name: Check for unwanted words
+        run: |
+          word="lara""vel"
+          if git grep -inI -e "$word" || git ls-files | grep -i -e "$word"; then
+            echo "::error::the lines above mention \"$word\"; state the behaviour instead" >&2
+            exit 1
+          fi
+
       - name: Build with Hugo
         env:
           # For maximum backward compatibility with Hugo modules
