@@ -601,6 +601,21 @@ your tests read `.env`; see [Testing](/docs/testing#password-hashing-is-cheap-in
 
 ## Additive changes
 
+### Framework next release — row locks
+
+- **`ForUpdate()`, `ForShare()`, `SkipLocked()`, `NoWait()`,
+  `ForUpdateOf(tables...)` and `ForShareOf(tables...)`** on `Query[T]` lock the
+  rows a read returns until the transaction ends, on `All`, `First`, `Find`,
+  `Pluck`, `Exists`, `Paginate`, `Count` and the other aggregates. See
+  [Locking rows](/docs/orm/writes#locking-rows). A locking read outside a
+  transaction returns `orm.ErrLockOutsideTransaction`, and SQLite and libSQL
+  return `orm.ErrUnsupported`.
+- **`orm.MariaDB()`** is MySQL's dialect with MariaDB's locking clause, and the
+  connector uses it for `DB_DRIVER=mariadb`. Its `Name()` is still `mysql`, so
+  nothing that branches on the dialect's name changes.
+- `orm.Dialect` is unchanged. A dialect of your own takes part by
+  implementing the optional `orm.LockingDialect`; without it a lock is refused.
+
 ### Framework v0.6.0 — typed reads on a request
 
 `app.Context` became a concrete type in v0.5.0, so it can carry generic
