@@ -682,6 +682,13 @@ your tests read `.env`; see [Testing](/docs/testing#password-hashing-is-cheap-in
 
 ## Additive changes
 
+### Framework next release — table aliases
+
+- **`Alias(name)`, `JoinAs[U](alias, on)`, `LeftJoinAs[U]`, `JoinTableAs(table,
+  alias, on)` and `LeftJoinTableAs`** name a table in a query, so a table
+  can be joined to itself; the tenant and soft-delete filters follow the
+  alias. See [Results that change type](/docs/orm/queries#results-that-change-type).
+
 ### Framework next release — time budgets
 
 - **`MaxExecutionTime(d)`** on a query or a raw query stops its statement

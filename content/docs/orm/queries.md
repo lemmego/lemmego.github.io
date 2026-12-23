@@ -149,6 +149,18 @@ Over a join, name the columns `As` reads. With no `Select`, every field of the r
 
 An aggregate over no rows is `NULL`, and reads back as the zero value rather than failing.
 
+When a query joins a table to itself — a category and its parent, say — each side needs a name of its own. Give the query's table one with `Alias`, and the joined one with `JoinAs` or `LeftJoinAs` (`JoinTableAs` and `LeftJoinTableAs` when you join by table name):
+
+```go
+rows, err := db.Model[Category]().Alias("c").
+    LeftJoinAs[Category]("parent", orm.ColEq("parent.id", "c.parent_id")).
+    SelectExpr(orm.Expr("c.name AS name"), orm.Expr("parent.name AS parent_name")).
+    As[CategoryRow]().
+    All(ctx)
+```
+
+Once you alias the table, use the alias everywhere in the query; the ORM's own tenant and soft-delete filters use it too. `Alias` is for reading — `UpdateAll` and `DeleteAll` return an error if you give them one.
+
 ## Time budgets
 
 A search over a big table, or a report someone can filter freely, can run far longer than the request waiting for it. Give the statement a budget and the database stops it when the time is up:
