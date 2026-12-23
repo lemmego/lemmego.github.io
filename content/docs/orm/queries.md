@@ -149,6 +149,43 @@ Over a join, name the columns `As` reads. With no `Select`, every field of the r
 
 An aggregate over no rows is `NULL`, and reads back as the zero value rather than failing.
 
+## Subqueries
+
+Sometimes the rows you want depend on another table — users who have placed an order, or the number of orders each one has. You can put one query inside another instead of writing the SQL by hand:
+
+```go
+// Users who have a paid order
+paying := db.Model[Order]().Select("user_id").Where(orm.Eq("paid", true))
+users, err := db.Model[User]().Where(orm.InQuery("id", paying)).All(ctx)
+
+// Users who have never ordered
+none, err := db.Model[User]().
+    Where(orm.NotExistsQuery(db.Model[Order]().Where(orm.ColEq("orders.user_id", "users.id")))).
+    All(ctx)
+```
+
+`InQuery` and `NotInQuery` compare a column with the values the inner query selects, so the inner query must select one column. `ExistsQuery` and `NotExistsQuery` ask whether it returns any row; compare a column of each table with `ColEq` to tie the inner query to the outer row.
+
+`Sub` turns a query into a single value, for a column of the result or for a bulk update:
+
+```go
+orders := db.Model[Order]().SelectExpr(orm.Expr("COUNT(*)")).Where(orm.ColEq("orders.user_id", "users.id"))
+
+rows, err := db.Model[User]().Select("id").SelectExpr(orm.Sub(orders).As("orders")).As[UserOrders]().All(ctx)
+
+_, err = db.Model[User]().Where(orm.Eq("active", true)).
+    UpdateAll(ctx, map[string]any{"order_count": orm.Sub(orders)})
+```
+
+`FromSub` reads from a query's results as if they were a table — useful when you want to filter on a total:
+
+```go
+totals := db.Model[Order]().Select("user_id").SelectExpr(orm.Expr("SUM(cents) AS cents")).GroupBy("user_id")
+big, err := db.Model[UserTotal]().FromSub("totals", totals).Where(orm.Gt("cents", 10000)).All(ctx)
+```
+
+The inner query's arguments are numbered together with the outer query's, so you write `?` as usual. On MySQL and MariaDB, a `Limit` inside `InQuery`, and a subquery that reads the table an `UpdateAll` or `DeleteAll` changes, are rewritten so the server accepts them. An `ExistsQuery` of the table being changed cannot be, and returns an error there; use `InQuery` on its key instead.
+
 ## Pagination
 
 ```go

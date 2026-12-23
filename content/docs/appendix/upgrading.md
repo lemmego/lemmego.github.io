@@ -676,6 +676,16 @@ your tests read `.env`; see [Testing](/docs/testing#password-hashing-is-cheap-in
 
 ## Additive changes
 
+### Framework next release — subqueries
+
+- **`orm.InQuery`, `orm.NotInQuery`, `orm.ExistsQuery` and
+  `orm.NotExistsQuery`** put a query inside a `Where`; **`orm.Sub(q)`** is a
+  query as a value for `SelectExpr` or an `UpdateAll` value, and
+  **`SQLExpr.As(alias)`** names a projected expression; **`FromSub(alias, q)`**
+  reads from a derived table. See [Subqueries](/docs/orm/queries#subqueries).
+  MySQL's restrictions on a `LIMIT` under `IN` and on reading the table being
+  changed are rewritten for you.
+
 ### Framework next release — row locks
 
 - **`ForUpdate()`, `ForShare()`, `SkipLocked()`, `NoWait()`,
