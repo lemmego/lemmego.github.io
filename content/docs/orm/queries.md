@@ -149,6 +149,21 @@ Over a join, name the columns `As` reads. With no `Select`, every field of the r
 
 An aggregate over no rows is `NULL`, and reads back as the zero value rather than failing.
 
+## Time budgets
+
+A search over a big table, or a report someone can filter freely, can run far longer than the request waiting for it. Give the statement a budget and the database stops it when the time is up:
+
+```go
+rows, err := db.Model[Event]().Where(filter).MaxExecutionTime(2 * time.Second).All(ctx)
+if errors.Is(err, orm.ErrStatementTimeout) {
+    // tell the person to narrow the search
+}
+```
+
+The database does the stopping wherever it can. MySQL takes a hint on a `SELECT` — it has none for an `UPDATE` or `DELETE`, so a budget on `UpdateAll` or `DeleteAll` returns an error there. MariaDB stops any statement. PostgreSQL uses `statement_timeout` for the one statement inside a transaction, and outside one the driver cancels the statement on the server when the deadline passes. SQLite is interrupted when the deadline passes.
+
+The budget covers every read — `All`, `First`, `Find`, `Pluck`, `Exists`, `Paginate`, `Count` and the other aggregates — and `UpdateAll` and `DeleteAll`. Raw queries take one too: `db.Raw[Row](sql).MaxExecutionTime(d)`.
+
 ## Subqueries
 
 Sometimes the rows you want depend on another table — users who have placed an order, or the number of orders each one has. You can put one query inside another instead of writing the SQL by hand:

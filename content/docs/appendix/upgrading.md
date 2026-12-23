@@ -682,6 +682,13 @@ your tests read `.env`; see [Testing](/docs/testing#password-hashing-is-cheap-in
 
 ## Additive changes
 
+### Framework next release — time budgets
+
+- **`MaxExecutionTime(d)`** on a query or a raw query stops its statement
+  once it has run for `d`, on the server where the database allows it, with
+  an error matching `orm.ErrStatementTimeout`. See
+  [Time budgets](/docs/orm/queries#time-budgets).
+
 ### Framework next release — upserting a batch
 
 - **`UpsertBatch(ctx, entities, conflict, assignments)`** upserts many rows
