@@ -230,31 +230,59 @@ keys and `has_more` instead of the totals.
 
 ### Framework next release — a column argument must be a column
 
-**The ORM's string arguments are column names, and only column names.** The
-column of a predicate (`orm.Eq`, `orm.Gt`, …, `orm.ColEq` on both sides),
-`Select`, `GroupBy`, `orm.Asc`/`orm.Desc`, `Pluck`, `Sum`, `Avg`, `Min`,
-`Max` and the keys of `UpdateAll` used to be written into the SQL as they
-were whenever they did not look like a column — so `Asc(sort)` with `sort`
-read from a request was an injection. Such a string is now refused with an
-error matching `orm.ErrInvalidIdentifier`. Each place has a way to write an
-expression deliberately:
+**The ORM's string arguments are column names, and only column names.** Each
+of these used to write its string into the SQL as it was whenever it did not
+look like a column, so `orm.Asc(sort)` with `sort` read from a request was an
+injection:
 
-| Before | Now |
+- the column of a predicate — `orm.Eq`, `orm.Gt` and the rest, and both sides
+  of `orm.ColEq`;
+- `Select`, `GroupBy`, `orm.Asc` and `orm.Desc`;
+- `Pluck`, `Sum`, `Avg`, `Min` and `Max`;
+- the keys of `UpdateAll`.
+
+Each now takes `email` or `users.email`, quoted, and refuses anything else —
+a function call, an operator, a space, a semicolon — with an error matching
+`orm.ErrInvalidIdentifier` that names the method to use instead. Write the
+expression with that method:
+
+| Refused now | Write instead |
 | --- | --- |
 | `Having(orm.Gt("COUNT(*)", 5))` | `Having(orm.RawPredicate("COUNT(*) > ?", 5))` |
 | `Where(orm.Eq("lower(email)", e))` | `Where(orm.RawPredicate("lower(email) = ?", e))` |
 | `Select("count(*) AS n")` | `SelectExpr(orm.Expr("count(*) AS n"))` |
 | `GroupBy("date(created_at)")` | `GroupByExpr(orm.Expr("date(created_at)"))` |
 | `OrderBy(orm.Desc("lower(name)"))` | `OrderBy(orm.RawOrdering("lower(name) DESC"))` |
+| `Pluck[string](ctx, "lower(email)")` | `SelectExpr(orm.Expr("lower(email) AS email"))` + `As[Row]().All(ctx)` |
 | `Sum[int64](ctx, "price * qty")` | `SelectExpr(orm.Expr("SUM(price * qty) AS total"))` + `As[Row]().First(ctx)` |
+| an `UpdateAll` key that is not a column | the column as the key and the expression as its value: `UpdateAll(ctx, map[string]any{"views": orm.Expr("views + ?", 1)})` |
 
-`Select("users.email AS contact")` — a column and a name — still works, both
-quoted. GPA's `Having("count(*)", …)` keeps working through the ORM adapter,
-which accepts an aggregate of a column or of `*` there and nothing else.
+Three forms of `Select` still work as they did: a column renamed with `AS` —
+`Select("users.email AS contact")`, both names quoted — and `Select("*")` and
+`Select("users.*")` (`"u.*"` for an alias), every column or every column of
+one table, with the table quoted. A star is `Select`'s alone: `Asc("*")`,
+`GroupBy("users.*")` and `Pluck(ctx, "*")` are refused, and so is anything
+beside it, such as `Select("users.*, 1")`.
 
-To find the calls, search for `Having(orm.`, and for the methods above given
-a string with a parenthesis, a space or an operator in it. A test suite that
-runs those queries reports each one, by name, the first time it runs.
+**Through GPA's ORM adapter, the same strings reach the same methods.**
+`gpa.Fields` and `gpa.Select` become `Select`, `gpa.GroupBy` becomes
+`GroupBy`, `gpa.OrderBy` becomes `orm.Asc` or `orm.Desc`, and the field of
+`gpa.Where` and of every condition becomes a predicate's column — each after
+a Go field name is mapped to its column, and as written otherwise. So
+`gpa.Fields("count(*) AS n")`, `gpa.OrderBy("lower(name)", gpa.OrderAsc)` or
+`gpa.Where("lower(email)", gpa.OpEqual, e)` now fails where it used to run,
+with a GPA error whose cause matches `orm.ErrInvalidIdentifier` under
+`errors.Is`; `gpa.Fields("*")` and `gpa.Fields("users.*")` still work. GPA's
+options have no expression form, so write such a query as SQL with the
+repository's `RawQuery(ctx, sql, args)`, or with the lemmego ORM directly.
+GPA's `Having("count(*)", …)` keeps working: the adapter accepts an
+aggregate of a column or of `*` there, checked, and nothing else. The GORM
+and Bun adapters are unaffected.
+
+To find the calls, search for `Having(orm.`, and for the methods above — and
+`gpa.Fields`, `gpa.Select`, `gpa.GroupBy`, `gpa.OrderBy` and `gpa.Where` —
+given a string with a parenthesis, a space or an operator in it. A test suite
+that runs those queries reports each one, by name, the first time it runs.
 
 ### Framework v0.6.0 — a smaller `App`, and `c.Validate` is generic
 
