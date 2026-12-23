@@ -69,6 +69,24 @@ MySQL and MariaDB take `ORDER BY` and `LIMIT` on an `UPDATE` or `DELETE` themsel
 
 `DeleteInBatches(ctx, size)` repeats `DeleteAll` with `Limit(size)` until a batch deletes fewer than `size` rows, and returns how many it deleted. Every batch is a statement of its own: on the connection each one commits as it goes, so no single statement holds locks on the whole set, and it stops between batches when `ctx` is cancelled. A soft-deletable model is soft-deleted, a batch at a time.
 
+## Copying rows with a query
+
+When the rows you want to insert already exist in another table — an archive, a snapshot, a fan-out to every member — you can copy them in one statement instead of reading them into Go first:
+
+```go
+_, err := orm.InsertSelect(ctx, tx.Model[Archive](), []string{"order_id", "total", "archived_at"},
+    tx.Model[Order]().
+        Select("id", "total").
+        SelectExpr(orm.Expr("?", time.Now().UTC())).
+        Where(orm.Lt("created_at", cutoff)),
+    orm.OnConflictDoNothing("order_id"),
+)
+```
+
+The query must select one value for each column you name, in the same order. Add `orm.OnConflictDoNothing(columns...)` to skip a row that collides with one already stored, or `orm.OnConflictUpdate(columns, update...)` to overwrite the named columns of the stored row instead.
+
+Because the rows never pass through Go, no hooks run and `CreatedAt` is not filled in — select a timestamp as a value, as above, if the table needs one. Build both queries from the same handle or transaction.
+
 ## Upserts
 
 ```go

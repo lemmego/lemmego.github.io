@@ -676,6 +676,13 @@ your tests read `.env`; see [Testing](/docs/testing#password-hashing-is-cheap-in
 
 ## Additive changes
 
+### Framework next release — copying rows with a query
+
+- **`orm.InsertSelect(ctx, target, columns, source, conflict...)`** inserts the
+  rows a query selects, in one statement, with an optional
+  `OnConflictDoNothing` or `OnConflictUpdate`. See
+  [Copying rows with a query](/docs/orm/writes#copying-rows-with-a-query).
+
 ### Framework next release — subqueries
 
 - **`orm.InQuery`, `orm.NotInQuery`, `orm.ExistsQuery` and
