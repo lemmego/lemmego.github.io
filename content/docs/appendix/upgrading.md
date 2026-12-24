@@ -1694,7 +1694,7 @@ go get lemmego.org@v0.3.24
   startup over the whole environment. A container given `.env` as Docker's
   `env_file` receives each value as written, so `MAIL_FROM_NAME=${APP_NAME}`
   reached every recipient as that literal text. See
-  [Configuration](/docs/configuration/#environment-variables).
+  [Configuration](/docs/configuration/#where-values-come-from).
 
 Check one thing when you upgrade: a value that contains `${…}` and was meant
 literally is now expanded, if a variable of that name is set.
