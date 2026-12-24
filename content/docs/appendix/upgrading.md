@@ -520,6 +520,20 @@ Nothing else here needs action:
   read is `LOCK IN SHARE MODE` through both adapters; the Bun adapter wrote
   `FOR SHARE`, which MariaDB refuses.
 
+### Framework v0.7.0 — `UpsertBatch` refuses a repeated key when an assignment reads the stored row
+
+**Combine the rows that share a key before an `UpsertBatch` whose
+assignments read the stored row.** A batch collapses rows with the same
+conflict values into the last one, which an overwriting assignment —
+`orm.Inserted`, a constant — makes harmless. An assignment such as
+`orm.Expr("hits + ?", 1)` is not overwriting: the collapsed batch applied
+the last row only, and the others' contributions were lost without a word.
+When any assignment reads the stored row — `orm.Added`, or an expression
+naming one of the model's columns — a batch repeating a key now returns an
+error matching `orm.ErrDuplicateConflictKeys` and writes nothing. Sum the
+rows per key first; see
+[Adding to what is stored](/docs/orm/writes#adding-to-what-is-stored).
+
 ### Framework v0.7.0 — name the connector and GPA adapter imports
 
 **Import `lemmego.org/connectors/orm` as `ormconnector`.** Its package name
@@ -1172,6 +1186,10 @@ printing the address. Such a request — `Accept: application/json` and no
   onto the entities: a row may have been updated rather than inserted, so
   there is no new key to report. Read the rows back by their conflict
   columns if you need their ids.
+- **`orm.Added(column)`** adds the incoming row's value to the stored one —
+  `hits = hits + EXCLUDED.hits` in each database's spelling — so a roll-up
+  of many rows' counts is one statement, in `UpsertBatch` and `UpsertExpr`.
+  See [Adding to what is stored](/docs/orm/writes#adding-to-what-is-stored).
 
 ### Framework v0.7.0 — copying rows with a query
 
