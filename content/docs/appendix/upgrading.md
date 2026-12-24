@@ -479,6 +479,47 @@ the scratch databases of `apptest.WithScratchDB()` treat `mariadb` as MySQL.
 The MariaDB dialect needs MariaDB 10.6 or later for `SkipLocked`, which the
 queue's SQL driver uses to claim jobs; it is tested against MariaDB 10.11.
 
+### Framework v0.7.0 — the database server is checked against `DB_DRIVER` at boot
+
+**An application on MariaDB with `DB_DRIVER=mysql` no longer boots.** It used
+to boot and then fail on the particular queries above; now every connector —
+the ORM's, GORM's and Bun's, and the GORM and Bun GPA adapters — asks the
+server what it is when it opens its pool, one `SELECT VERSION(),
+@@version_comment` per boot, and refuses a driver that does not match:
+
+```text
+ormconnector: connection "mysql": the database server is MariaDB 10.11.20,
+but DB_DRIVER is mysql; set DB_DRIVER=mariadb. MariaDB refuses the SQL the
+MySQL dialect writes for upserts (INSERT … AS orm_new) and shared locks
+(FOR SHARE, FOR UPDATE OF), and ignores its statement time limit
+(MAX_EXECUTION_TIME)
+```
+
+`DB_DRIVER=mariadb` against a MySQL server is refused the same way, naming
+`DB_DRIVER=mysql`. So is a server older than the dialect needs: MySQL 8.0.19,
+the first with the row alias the upserts write, and MariaDB 10.6, the first
+with `SKIP LOCKED`. The error matches `dbserver.ErrMismatch` or
+`dbserver.ErrTooOld` from `lemmego.org/db/dbserver`.
+
+Set `DB_DRIVER` to what the server is, and run `go run ./cmd/app
+config:check` against each environment before the deploy: it now asks the
+server too, and reports a mismatch as a `DB_DRIVER` problem. A server it
+cannot reach is a warning there, not a failure, and the boot check does not
+refuse one either — the database being down is not a configuration to fix,
+and every query reports it — so it logs a warning and checks again on the
+next boot. `migrate` checks before it migrates, so a deploy that migrates
+first stops there, with the same instruction.
+
+Nothing else here needs action:
+
+- **`migrate` opens `DB_DRIVER=mariadb`.** It passed the driver to
+  `database/sql` as written, and no driver registers `mariadb`, so it exited
+  with `unknown driver`; an alias opens through its dialect's driver now.
+- **The GORM and Bun connectors and GPA adapters open `DB_DRIVER=mariadb`.**
+  They refused it as an unsupported driver. On MariaDB a `gpa.LockForShare`
+  read is `LOCK IN SHARE MODE` through both adapters; the Bun adapter wrote
+  `FOR SHARE`, which MariaDB refuses.
+
 ### Framework v0.7.0 — name the connector and GPA adapter imports
 
 **Import `lemmego.org/connectors/orm` as `ormconnector`.** Its package name

@@ -412,8 +412,10 @@ PostgreSQL cannot lock the nullable side of an outer join, so a `LeftJoin`
 that locks must name its tables with `ForUpdateOf` or `ForShareOf`; the ORM
 tells you before the statement is sent. For MariaDB, set `DB_DRIVER=mariadb`:
 the connector then uses `orm.MariaDB()`, MySQL's SQL with MariaDB's locking
-clause. SQLite has no row locks — a write locks the whole database — so a lock
-there returns `orm.ErrUnsupported` rather than being quietly dropped.
+clause. The connector asks the server at boot, and refuses to start on a
+MariaDB server with `DB_DRIVER=mysql`, or a MySQL one with `mariadb`. SQLite
+has no row locks — a write locks the whole database — so a lock there returns
+`orm.ErrUnsupported` rather than being quietly dropped.
 
 ## Errors
 
