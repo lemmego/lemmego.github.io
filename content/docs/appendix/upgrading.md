@@ -1134,7 +1134,9 @@ written changes behaviour; three things are worth knowing:
 - **`orm.Transaction(ctx, func(ctx context.Context) error)` nests as a
   savepoint.** An inner failure rolls back only the inner work and leaves the
   outer transaction to commit; inner work is committed with the outer
-  transaction, never before. `db.Transaction` keeps working as it did — code
+  transaction, never before. Called with the request's `c`, it also switches
+  `c` to the transaction while the function runs, so a query made with a
+  captured `c` joins it, and puts `c` back before the commit or rollback. `db.Transaction` keeps working as it did — code
   inside it that takes only a context joins it once you pass
   `orm.WithTx(ctx, tx)`.
 - **Tenancy's `Scoped` makes the tenant transaction ambient**, so
