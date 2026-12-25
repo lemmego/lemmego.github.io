@@ -119,12 +119,15 @@ members, err := db.Model[models.Member]().
       </section>
       <section class="code-slide" data-code-slide data-title="Evolve the database." data-description="Describe a schema once and generate the dialect-specific migration SQL." data-link="/docs/migrations" data-link-label="Read about migrations" aria-roledescription="slide" aria-label="Step 6: Create migrations" hidden>
         <div class="code-slide-meta"><span data-slide-index>06</span><strong>Create migrations</strong></div>
-        <pre class="code-window"><code>schema := migration.Create(<span class="code-string">"articles"</span>, <span class="code-keyword">func</span>(t *migration.Table) {
-    t.BigIncrements(<span class="code-string">"id"</span>).Primary()
-    t.String(<span class="code-string">"title"</span>, <span class="code-literal">255</span>)
-    t.Text(<span class="code-string">"body"</span>).Default(<span class="code-string">""</span>)
-    t.TimestampTz(<span class="code-string">"created_at"</span>, <span class="code-literal">0</span>).Default(migration.Expr(<span class="code-string">"now()"</span>))
-}).Build()</code></pre>
+        <pre class="code-window"><code><span class="code-keyword">var</span> _ = migration.Add(<span class="code-string">"20261225000000_create_articles"</span>,
+    migration.Create(<span class="code-string">"articles"</span>, <span class="code-keyword">func</span>(t *migration.Table) {
+        t.ID()
+        t.String(<span class="code-string">"title"</span>, <span class="code-literal">255</span>)
+        t.Text(<span class="code-string">"body"</span>).Default(<span class="code-string">""</span>)
+        t.Timestamps()
+    }),
+    migration.Drop(<span class="code-string">"articles"</span>),
+)</code></pre>
       </section>
       <section class="code-slide" data-code-slide data-title="Choose your frontend." data-description="Render server-driven React or Vue pages with Inertia, or build views with Templ and Go templates." data-link="/docs/frontend/" data-link-label="Compare frontend options" aria-roledescription="slide" aria-label="Step 7: Choose a frontend" hidden>
         <div class="code-slide-meta"><span data-slide-index>07</span><strong>Choose a frontend</strong></div>
