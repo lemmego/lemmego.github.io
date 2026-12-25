@@ -384,29 +384,42 @@ configure phase starts each after what it needs, whatever order
 what it needs — every generated project's — starts exactly as before; nothing
 to change.
 
-A list that did not now has those providers moved, and works:
+A list that did not now works. The list is walked in order, and when a
+provider needs something a provider listed below it provides, that supplier —
+and first whatever it needs, in list order — is pulled forward to start just
+before it. Nothing else moves, and providers that declare nothing keep their
+order relative to each other:
 
-- The queue, the session provider, observe, OAuth2, search and the MCP server
-  listed above the database connector start after it. The queue used to open
-  a pool of its own there, and the session provider with
-  `SESSION_DRIVER=database` refused to boot.
-- `&i18ninertia.Provider{}` listed above `&inertia.Provider{}` starts after it.
-- Auth, tenancy and the MCP server start after the session provider; tenancy
-  after the ORM connector; broadcast after auth; media after `fs.Provider`.
+- A database connector listed below the queue, the session provider,
+  observe, OAuth2, search or the MCP server is pulled forward to start just
+  before the first of them. The queue used to open a pool of its own there,
+  and the session provider with `SESSION_DRIVER=database` refused to boot.
+- `&inertia.Provider{}` listed below `&i18ninertia.Provider{}` is pulled
+  forward to start just before it.
+- In the same way the session provider is pulled ahead of auth and the MCP
+  server, the ORM connector ahead of tenancy, auth ahead of broadcast, and
+  `fs.Provider` ahead of media.
 
+A supplier that is pulled forward installs its middleware, routes and
+commands at its new position, so its middleware now runs ahead of the
+providers listed between it and the provider that needs it.
 `LEMMEGO_BOOT_TRACE=1` prints the order your providers start in, and
-`(listed N)` beside each one the sort moved.
+`(listed N)` beside each one the sort moved; if one that installs middleware
+moved, list it where it starts and the order is what you wrote.
 
 **A provider of your own that resolves another's service in `Provide`
-without declaring it still depends on where it is listed**, and a provider
-that declares nothing can now start ahead of one listed above it that is
-waiting for its needs. If yours reads the connection, say, declare it:
+without declaring it still depends on where it is listed**: nothing pulls its
+supplier forward. If yours reads the connection, say, declare it:
 
 ```go
 func (p *ReportsProvider) Needs() []app.Key {
     return []app.Key{app.KeyOf[db.Connection]()}
 }
 ```
+
+Declare only what its `Provide` really depends on: a need, even an optional
+one, on a provider listed below pulls that provider — and its middleware —
+ahead of every provider listed between the two.
 
 Two new boot failures come with it. A required need nothing registered stops
 the boot before that provider's `Provide` runs, with `app.MissingNeedError`

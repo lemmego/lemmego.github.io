@@ -192,9 +192,10 @@ func LoadProviders() []app.Provider {
 ```
 
 You rarely need to think about the order of the framework's own providers.
-Each declares what it needs from the others, so the session provider above
-starts after the database connector even though it is listed above it. The next section shows how
-to do the same for a provider of your own.
+Each declares what it needs from the others, so in the list above the
+database connector is pulled forward to start just before the session
+provider, which needs it.
+The next section shows how to do the same for a provider of your own.
 
 A provider that needs an environment variable to be *constructed* is built in
 the configure phase with `app.Lazy`, and one that only belongs in some
@@ -290,24 +291,41 @@ func init() {
 ### How the order is decided
 
 In the configure phase, after `app.Lazy` and `app.When` providers are built
-and before any provider's configuration is read, the framework sorts the
-list. At each step it starts the **earliest-listed provider whose needs have
-all started**. So:
+and before any provider's configuration is read, the framework walks the list
+in order. When a provider needs something that a provider listed **below** it
+provides, that supplier is **pulled forward** to start just before it — and
+whatever the supplier needs is pulled forward first, in list order. Nothing
+else moves. So:
 
 - A list that already satisfies every need starts exactly as written.
-- A provider that declares nothing moves only to make room for one that has
-  to start before it.
+- Providers that declare nothing keep their order relative to each other.
+  With `[session, inertia, ormconnector]`, the connector is pulled up and the
+  providers start `ormconnector, session, inertia`: inertia stays after the
+  session provider.
+- A supplier pulled forward brings its own needs with it:
+  `[queue, logger, ormconnector, session]` starts
+  `ormconnector, queue, logger, session`.
 - Each provider's `LoadConfig` runs in the sorted order too, so
   `app.ConfigOf` sees a needed provider's configuration whichever was listed
   first.
+- A supplier that is pulled forward installs its middleware, routes and
+  commands at its new position, ahead of the providers listed between it
+  and the provider that needs it.
 
 The sort costs a few microseconds, once per boot.
 
+That last point matters when the supplier installs middleware. Middleware
+runs in the order providers start, so a need — even an optional one — on a
+provider listed below can pull it, and its middleware, ahead of every
+provider listed between the two. Declare only what your `Provide` really
+depends on. That is the rule the framework's providers follow, and why a list
+that already satisfies every declared need is left exactly as written.
+`LEMMEGO_BOOT_TRACE=1` shows `(listed N)` beside any provider that moved.
+
 A provider that resolves another's service in `Provide` **without declaring
 `Needs`** still depends on where it is listed: nothing tells the framework to
-move it. It can even start ahead of a provider listed above it, when that one
-is waiting for something listed further down. Declare the need, and
-`LEMMEGO_BOOT_TRACE=1` (below) shows you the order they really started in.
+pull its supplier forward. Declare the need, and `LEMMEGO_BOOT_TRACE=1`
+(below) shows you the order they really started in.
 
 ### When a need is missing
 
@@ -387,7 +405,7 @@ cost to leaving it unset in production. In code the name is
 | `queue.Provider`, observe, search, OAuth2 | `db.Connection` (optional) | — |
 | MCP server | `db.Connection`, `*session.Session` (both optional) | — |
 | `auth.Provider` | `*session.Session` (optional) | `*auth.Auth` |
-| tenancy | `*session.Session`, `*orm.DB` (both optional) | — |
+| tenancy | `*orm.DB` (optional) | — |
 | broadcast | `*auth.Auth` (optional) | — |
 | media | `*fs.FileSystem` (optional) | — |
 | `fs.Provider` | — | `*fs.FileSystem` |
