@@ -65,6 +65,7 @@ ORDER: list[tuple[str, list[str]]] = [
     ("The ORM", [
         "orm/_index.md",
         "orm/queries.md",
+        "orm/raw-sql.md",
         "orm/writes.md",
         "orm/connections.md",
         "orm/relationships.md",
@@ -124,6 +125,7 @@ ORDER: list[tuple[str, list[str]]] = [
         "cache/tags.md",
         "cache/events.md",
         "queue.md",
+        "scheduling.md",
         "mail/_index.md",
         "notifications/_index.md",
         "broadcast/_index.md",
