@@ -135,7 +135,7 @@ ORDER: list[tuple[str, list[str]]] = [
         "seo/_index.md",
         "payments/_index.md",
         "ai/_index.md",
-    "ai/providers.md", "ai/generating-text.md", "ai/tools.md", "ai/agents.md",
+    "ai/providers.md", "ai/generating-text.md", "ai/tools.md", "ai/rich-replies.md", "ai/agents.md",
     "ai/conversations.md", "ai/subagents-and-skills.md", "ai/mcp-tools.md",
     "ai/file-tools.md", "ai/retrieval.md", "ai/media.md", "ai/reliability.md",
     "ai/background-jobs.md",
